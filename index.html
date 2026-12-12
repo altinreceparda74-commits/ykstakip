@@ -537,6 +537,10 @@ svg.chart{max-width:none;width:100%}
 .rt b{font:600 13px/1.2 var(--body);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rt small{font:600 13px var(--body);font-variant-numeric:tabular-nums;margin-top:3px}
 .rt.on{color:#ff7a2f}
+.cd{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;padding:20px 12px}
+.cdc b{display:block;font:800 48px/1 var(--display);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.cdc span{display:block;color:var(--muted);font:600 13px var(--body);margin-top:6px}
+.cdc small{display:block;color:#fff;font:700 13px var(--body);margin-top:10px}
 .rhead{display:flex;align-items:center;gap:6px;margin-bottom:14px}
 .rhead>div{flex:1;min-width:0}
 .rhead b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -570,6 +574,7 @@ svg.chart{max-width:none;width:100%}
   <div id="dbnote" class="notice" hidden>Kayıt şu an kullanılamıyor.</div>
   <section id="anasayfa">
     
+    <div class="panel cd" id="cdBox"><div class="cdc"><b id="cdTyt">–</b><span>gün kaldı</span><small>TYT · 19 Haziran 2027</small></div><div class="cdc"><b id="cdAyt">–</b><span>gün kaldı</span><small>AYT · 20 Haziran 2027</small></div></div>
     <h2 class="secT" style="margin-top:4px">Günün Planı</h2>
     <div class="plan">
       <div class="pring"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="rb" cx="70" cy="70" r="58"/><circle id="hRingFg" class="rf" cx="70" cy="70" r="58" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div><b id="hPct">0%</b><small>tamamlandı</small></div></div>
@@ -1821,6 +1826,11 @@ function renderProfile(){
 var DESK='<path d="M8 46h48M12 46v10M52 46v10"/><path d="M44 46V36l6-8M46 22h10l-3 8h-7z"/>';
 var ICON_ON='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="20" r="7"/><path d="M10 46c0-9 6-14 14-14s14 5 14 14"/><path d="M10 8l3 3M18 4l1 4M5 16l4 1"/>'+DESK+'</svg>';
 var ICON_OFF='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="12"/><path d="M24 17v7l4 3"/>'+DESK+'</svg>';
+function renderCd(){
+  function left(y,m,d,h,mi){return Math.max(0,Math.ceil((new Date(y,m,d,h,mi)-new Date())/864e5))}
+  var a=$('#cdTyt'),b=$('#cdAyt');if(a)a.textContent=left(2027,5,19,10,15);if(b)b.textContent=left(2027,5,20,10,15);
+}
+setInterval(renderCd,60000);
 function liveOf(id){if(id==='__me')return Object.assign({},S.timer,{day:S.timer.day||todayStr()});return frLive[id]}
 function syncLive(){
   var need={};Object.keys(S.friends).forEach(function(i){need[i]=1});
@@ -1963,7 +1973,7 @@ setInterval(function(){
 },1000);
 
 /* ---------- başlangıç ---------- */
-renderQuote();buildForm();renderDays();renderExams();renderTopics();renderWeek();renderTimerBtn();tick();renderRoom();showTab(location.hash.slice(1));
+renderQuote();buildForm();renderDays();renderExams();renderTopics();renderWeek();renderTimerBtn();tick();renderRoom();renderCd();showTab(location.hash.slice(1));
 var CFG_OK=firebaseConfig&&firebaseConfig.apiKey&&firebaseConfig.apiKey.indexOf('BURAYA')<0;
 function show(id,on){$(id).hidden=!on}
 function amsg(t){$('#aMsg').textContent=t}
