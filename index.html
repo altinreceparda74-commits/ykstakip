@@ -537,6 +537,12 @@ svg.chart{max-width:none;width:100%}
 .rt b{font:600 13px/1.2 var(--body);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rt small{font:600 13px var(--body);font-variant-numeric:tabular-nums;margin-top:3px}
 .rt.on{color:#ff7a2f}
+.rhead{display:flex;align-items:center;gap:6px;margin-bottom:14px}
+.rhead>div{flex:1;min-width:0}
+.rhead b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rhead small{color:var(--muted);font-weight:600}
+.rcode{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#fff}
+.rhead .x{background:transparent;border:0;color:#9b9b9b;cursor:pointer;font:600 13px var(--body);padding:8px}
 </style>
 </head>
 <body>
@@ -574,7 +580,14 @@ svg.chart{max-width:none;width:100%}
       </div>
     </div>
     <h2 class="secT">Çalışma Odası</h2>
-    <div class="panel" id="roomBox"><p class="hint" style="margin:0">Yükleniyor…</p></div>
+    <div id="roomBox"><div class="panel"><p class="hint" style="margin:0">Yükleniyor…</p></div></div>
+    <div class="panel" id="roomForm">
+      <b>Oda kur</b>
+      <div class="row" style="margin:8px 0 16px"><label class="vh" for="rmName">Oda adı</label><input id="rmName" maxlength="24" placeholder="Oda adı (örn. 12-A)" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="btn primary" id="rmNew">Kur</button></div>
+      <b>Odaya katıl</b>
+      <div class="row" style="margin:8px 0 0"><label class="vh" for="rmCode">Oda kodu</label><input id="rmCode" maxlength="6" placeholder="Oda kodu" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0"><button type="button" class="btn primary" id="rmJoin">Katıl</button></div>
+      <p id="rmMsg" class="hint" role="status" style="margin:10px 0 0"></p>
+    </div>
       <h2 class="secT">Bugünün Görevleri</h2>
     <div class="panel" id="hList"></div>
   </section>
@@ -1764,7 +1777,7 @@ window.addEventListener('pagehide',function(){if(S.vcur&&S.vl[S.vsel])vRecord(tr
 var __rz=0;window.addEventListener('resize',function(){clearTimeout(__rz);__rz=setTimeout(function(){if(window.__lastChart&&!$('#denemeler').hidden)drawChart.apply(null,window.__lastChart)},200)});
 
 /* ---------- profil ve arkadaşlar ---------- */
-var myEmail='',pushT=null,profUnsub=null,frUnsub=null,frSubs={},frLive={},creating=false;
+var myEmail='',pushT=null,profUnsub=null,frUnsub=null,frSubs={},frLive={},creating=false,roomMeta={},roomMem={},roomUn={};
 S.prof=null;S.friends={};
 function pushStatusSoon(){clearTimeout(pushT);pushT=setTimeout(pushStatus,500)}
 function pushStatus(){
@@ -1782,15 +1795,11 @@ function subscribeSocial(){
   if(!db||!myUid)return;
   profUnsub=onSnapshot(doc(fs,'profiles/'+myUid),function(snap){
     if(!snap.exists()){if(snap.metadata&&snap.metadata.fromCache)return;createProfile(0);return}
-    var nd=snap.data(),chg=!S.prof||S.prof.nick!==nd.nick;S.prof=nd;renderProfile();if(chg)pushStatus();
+    var nd=snap.data(),chg=!S.prof||S.prof.nick!==nd.nick;S.prof=nd;renderProfile();syncRooms();if(chg)pushStatus();
   },function(e){if(!transient(e))note('Profil alınamadı.')});
   frUnsub=onSnapshot(collection(fs,'profiles/'+myUid+'/friends'),function(snap){
     var m={};snap.docs.forEach(function(d){m[d.id]=d.data()});S.friends=m;
-    Object.keys(frSubs).forEach(function(id){if(!m[id]){frSubs[id]();delete frSubs[id];delete frLive[id]}});
-    Object.keys(m).forEach(function(id){
-      if(frSubs[id])return;
-      frSubs[id]=onSnapshot(doc(fs,'live/'+id),function(s2){if(s2.exists())frLive[id]=s2.data();else delete frLive[id];renderFriends()},function(){});
-    });
+    syncLive();
     renderFriends();
   },function(e){if(!transient(e))note('Arkadaş listesi alınamadı.')});
 }
@@ -1810,21 +1819,92 @@ var DESK='<path d="M8 46h48M12 46v10M52 46v10"/><path d="M44 46V36l6-8M46 22h10l
 var ICON_ON='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="20" r="7"/><path d="M10 46c0-9 6-14 14-14s14 5 14 14"/><path d="M10 8l3 3M18 4l1 4M5 16l4 1"/>'+DESK+'</svg>';
 var ICON_OFF='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="12"/><path d="M24 17v7l4 3"/>'+DESK+'</svg>';
 function liveOf(id){if(id==='__me')return Object.assign({},S.timer,{day:S.timer.day||todayStr()});return frLive[id]}
-function roomRows(){
-  var rows=Object.keys(S.friends).map(function(id){var l=frLive[id],f=S.friends[id];return {id:id,nick:(l&&l.nick)||f.nick||'?',run:!!(l&&l.running),ms:l?remoteMs(l):0}});
-  var me=liveOf('__me');rows.push({id:'__me',nick:(S.prof&&S.prof.nick)||'Sen',run:!!me.running,ms:remoteMs(me),me:true});
+function syncLive(){
+  var need={};Object.keys(S.friends).forEach(function(i){need[i]=1});
+  Object.keys(roomMem).forEach(function(c){Object.keys(roomMem[c]).forEach(function(i){need[i]=1})});
+  delete need[myUid];
+  Object.keys(frSubs).forEach(function(id){if(!need[id]){frSubs[id]();delete frSubs[id];delete frLive[id]}});
+  Object.keys(need).forEach(function(id){
+    if(frSubs[id])return;
+    frSubs[id]=onSnapshot(doc(fs,'live/'+id),function(s2){if(s2.exists())frLive[id]=s2.data();else delete frLive[id];renderFriends()},function(){});
+  });
+}
+function syncRooms(){
+  if(!db||!myUid)return;
+  var want=(S.prof&&S.prof.rooms)||[];
+  Object.keys(roomUn).forEach(function(c){if(want.indexOf(c)<0){roomUn[c].forEach(function(u){u()});delete roomUn[c];delete roomMeta[c];delete roomMem[c]}});
+  want.forEach(function(c){
+    if(roomUn[c])return;
+    var u1=onSnapshot(doc(fs,'rooms/'+c),function(sn){roomMeta[c]=sn.exists()?sn.data():{name:'Oda bulunamadı'};renderRoom()},function(){});
+    var u2=onSnapshot(collection(fs,'rooms/'+c+'/members'),function(sn){var m={};sn.docs.forEach(function(d){m[d.id]=d.data()});roomMem[c]=m;syncLive();renderRoom()},function(e){if(e&&e.code==='permission-denied')rmsg('Oda izni yok. Firebase güvenlik kurallarına oda kuralı eklenmeli.')});
+    roomUn[c]=[u1,u2];
+  });
+  syncLive();renderRoom();
+}
+function roomRows(c){
+  var mem=roomMem[c]||{},ids=Object.keys(mem);if(ids.indexOf(myUid)<0)ids.push(myUid);
+  var rows=ids.map(function(id){
+    if(id===myUid){var me=liveOf('__me');return {id:'__me',nick:(S.prof&&S.prof.nick)||'Sen',run:!!me.running,ms:remoteMs(me),me:true}}
+    var l=frLive[id];return {id:id,nick:(l&&l.nick)||(mem[id]&&mem[id].nick)||'?',run:!!(l&&l.running),ms:l?remoteMs(l):0};
+  });
   rows.sort(function(a,b){return (b.run-a.run)||(b.ms-a.ms)});
   return rows;
 }
 function renderRoom(){
   var rb=$('#roomBox');if(!rb)return;
-  var rows=roomRows(),n=rows.filter(function(x){return x.run}).length;
-  var h='<p class="hint" style="margin:0 0 16px"><b style="color:#ff7a2f">'+n+'</b> / '+rows.length+' kişi şu an çalışıyor</p><div class="rgrid">'+rows.map(function(x){
-    return '<div class="rt'+(x.run?' on':'')+'" data-rt="'+esc(x.id)+'" data-run="'+(x.run?1:0)+'">'+(x.run?ICON_ON:ICON_OFF)+'<b>'+esc(x.me?x.nick+' (sen)':x.nick)+'</b><small data-ft="'+esc(x.id)+'">'+hms(x.ms)+'</small></div>';
-  }).join('')+'</div>';
-  if(Object.keys(S.friends).length===0)h+='<p class="hint" style="margin:16px 0 8px">Odaya arkadaş eklemek için Profil sekmesindeki davet kodunu kullan.</p><button type="button" class="btn small" data-go="profil">Profile git</button>';
-  rb.innerHTML=h;
+  var codes=(S.prof&&S.prof.rooms)||[];
+  if(!codes.length){rb.innerHTML='<div class="panel"><p class="hint" style="margin:0">Henüz bir odan yok. Aşağıdan oda kur ya da arkadaşının verdiği kodla katıl.</p></div>';return}
+  rb.innerHTML=codes.map(function(c){
+    var meta=roomMeta[c]||{},rows=roomRows(c),n=rows.filter(function(x){return x.run}).length;
+    return '<div class="panel"><div class="rhead"><div><b>'+esc(meta.name||'Oda')+'</b><small>Kod: <span class="rcode">'+esc(c)+'</span> · '+n+' / '+rows.length+' çalışıyor</small></div><button type="button" class="x" data-rcopy="'+esc(c)+'">Kopyala</button><button type="button" class="x" data-rleave="'+esc(c)+'">Çık</button></div><div class="rgrid">'+rows.map(function(x){
+      return '<div class="rt'+(x.run?' on':'')+'" data-rt="'+esc(x.id)+'" data-run="'+(x.run?1:0)+'">'+(x.run?ICON_ON:ICON_OFF)+'<b>'+esc(x.me?x.nick+' (sen)':x.nick)+'</b><small data-ft="'+esc(x.id)+'">'+hms(x.ms)+'</small></div>';
+    }).join('')+'</div></div>';
+  }).join('');
 }
+function rmsg(t){var e=$('#rmMsg');if(e)e.textContent=t}
+function newRoomCode(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r='';for(var i=0;i<6;i++)r+=c[Math.floor(Math.random()*c.length)];return r}
+function rmErr(e){return (e&&e.code==='permission-denied')?'Firebase izni eksik, güvenlik kurallarına oda kuralı eklenmeli.':(transient(e)?'Bağlantı kurulamadı, tekrar dene.':'İşlem yapılamadı.')}
+$('#rmNew').addEventListener('click',function(){
+  if(!db||!S.prof){rmsg('Biraz bekle, profil yükleniyor.');return}
+  if(((S.prof.rooms)||[]).length>=10){rmsg('En fazla 10 odaya girebilirsin.');return}
+  var nm=$('#rmName').value.trim().slice(0,24)||'Çalışma Odası',tries=0;
+  (function go(){
+    var code=newRoomCode();
+    getDoc(doc(fs,'rooms/'+code)).then(function(g){
+      if(g.exists()&&tries++<4)return go();
+      return setDoc(doc(fs,'rooms/'+code),{name:nm,owner:myUid,createdAt:Date.now()})
+        .then(function(){return setDoc(doc(fs,'rooms/'+code+'/members/'+myUid),{nick:S.prof.nick,joinedAt:Date.now()})})
+        .then(function(){return updateDoc(doc(fs,'profiles/'+myUid),{rooms:arrayUnion(code)})})
+        .then(function(){$('#rmName').value='';rmsg('Oda kuruldu. Kod: '+code+' (arkadaşlarına bunu gönder)')});
+    }).catch(function(e){rmsg(rmErr(e))});
+  })();
+});
+$('#rmJoin').addEventListener('click',function(){
+  if(!db||!S.prof){rmsg('Biraz bekle, profil yükleniyor.');return}
+  var code=$('#rmCode').value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{6}$/.test(code)){rmsg('Kod 6 karakter olmalı.');return}
+  if(((S.prof.rooms)||[]).indexOf(code)>=0){rmsg('Bu odadasın zaten.');return}
+  if(((S.prof.rooms)||[]).length>=10){rmsg('En fazla 10 odaya girebilirsin.');return}
+  getDoc(doc(fs,'rooms/'+code)).then(function(g){
+    if(!g.exists()){rmsg('Oda bulunamadı.');return}
+    var nm=(g.data()||{}).name||'';
+    return setDoc(doc(fs,'rooms/'+code+'/members/'+myUid),{nick:S.prof.nick,joinedAt:Date.now()})
+      .then(function(){return updateDoc(doc(fs,'profiles/'+myUid),{rooms:arrayUnion(code)})})
+      .then(function(){$('#rmCode').value='';rmsg('Odaya katıldın: '+nm)});
+  }).catch(function(e){rmsg(rmErr(e))});
+});
+$('#roomBox').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-rcopy]');
+  if(b){var c=b.dataset.rcopy;
+    var ok=function(){b.textContent='Kopyalandı';setTimeout(function(){b.textContent='Kopyala'},1500)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(ok).catch(function(){});
+    else{var ta=document.createElement('textarea');ta.value=c;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}
+    return}
+  b=ev.target.closest('[data-rleave]');if(!b)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Emin misin?';setTimeout(function(){b.dataset.sure='';b.textContent='Çık'},4000);return}
+  var code=b.dataset.rleave;
+  deleteDoc(doc(fs,'rooms/'+code+'/members/'+myUid)).catch(function(){}).then(function(){return updateDoc(doc(fs,'profiles/'+myUid),{rooms:arrayRemove(code)})}).catch(function(e){rmsg(rmErr(e))});
+});
 function renderFriends(){
   var box=$('#frList');if(!box)return;
   var ids=Object.keys(S.friends);
