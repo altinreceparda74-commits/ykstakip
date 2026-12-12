@@ -1633,8 +1633,8 @@ function apiPlaylist(lid,ok,fail){
   function durs(i){
     if(i>=ids.length){ok({ids:ids,prog:prog});return}
     var chunk=ids.slice(i,i+50);
-    apiGet('videos',{part:'contentDetails',id:chunk.join(','),maxResults:50}).then(function(j){
-      (j.items||[]).forEach(function(v){var d=isoDur(v.contentDetails&&v.contentDetails.duration);if(d>0)prog[v.id]=Object.assign({},prog[v.id]||{},{d:d})});
+    apiGet('videos',{part:'contentDetails,status',id:chunk.join(','),maxResults:50}).then(function(j){
+      (j.items||[]).forEach(function(v){var d=isoDur(v.contentDetails&&v.contentDetails.duration);var o={};if(d>0)o.d=d;if(v.status&&v.status.embeddable===false)o.ne=true;prog[v.id]=Object.assign({},prog[v.id]||{},o)});
       durs(i+50);
     }).catch(function(e){fail(apiErr(e))});
   }
@@ -1646,7 +1646,7 @@ $('#vSync').addEventListener('click',function(){
   var lid=S.vsel;
   apiPlaylist(lid,function(r){
     var cur=S.vl[lid];if(!cur)return;
-    var np={};r.ids.forEach(function(id){var o=(cur.prog||{})[id]||{},n=r.prog[id]||{};np[id]=Object.assign({},o,n.title?{title:n.title}:{},n.d?{d:n.d}:{})});
+    var np={};r.ids.forEach(function(id){var o=(cur.prog||{})[id]||{},n=r.prog[id]||{};np[id]=Object.assign({},o,n.title?{title:n.title}:{},n.d?{d:n.d}:{},n.ne?{ne:true}:{})});
     put('videolar',lid,Object.assign({},cur,{ids:r.ids,prog:np}));
     vmsg(r.ids.length+' video güncellendi.');
   },function(m){vmsg(m)});
@@ -1692,7 +1692,7 @@ function renderVid(){
   var dn=0,tw=0,tt=0;
   box.innerHTML=L.ids.map(function(id,i){
     var s=vStat(L,id),p=s.p;if(s.done)dn++;tw+=s.done?(p.d||0):Math.min(p.t||0,p.d||p.t||0);tt+=p.d||0;
-    return '<div class="vrow'+(s.done?' vdone':'')+(id===S.vcur?' vcur':'')+'" data-vid="'+id+'"><img class="vth" loading="lazy" alt="" src="https://i.ytimg.com/vi/'+id+'/mqdefault.jpg"><div class="vin"><b>'+esc(p.title||('Video '+(i+1)))+'</b><div class="bar"><i style="width:'+s.pct+'%"></i></div><small>'+s.txt+'</small></div><div class="vbt"><button type="button" class="btn small primary" data-vplay="'+id+'">'+(p.t>5&&!s.done?'Devam':'Oynat')+'</button><button type="button" class="btn small" data-vdone="'+id+'" aria-pressed="'+s.done+'">'+(s.done?'Geri al':'İzlendi')+'</button></div></div>';
+    return '<div class="vrow'+(s.done?' vdone':'')+(id===S.vcur?' vcur':'')+'" data-vid="'+id+'"><img class="vth" loading="lazy" alt="" src="https://i.ytimg.com/vi/'+id+'/mqdefault.jpg"><div class="vin"><b>'+esc(p.title||('Video '+(i+1)))+'</b><div class="bar"><i style="width:'+s.pct+'%"></i></div><small>'+s.txt+'</small></div><div class="vbt">'+(p.ne?'<a class="btn small primary" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+id+'&list='+S.vsel+'">YouTube\'da aç</a>':'<button type="button" class="btn small primary" data-vplay="'+id+'">'+(p.t>5&&!s.done?'Devam':'Oynat')+'</button>')+'<button type="button" class="btn small" data-vdone="'+id+'" aria-pressed="'+s.done+'">'+(s.done?'Geri al':'İzlendi')+'</button></div></div>';
   }).join('');
   $('#vHead').textContent=dn+' / '+L.ids.length+' video izlendi'+(tt?' · '+fmtT(tw)+' / '+fmtT(tt):'');
 }
@@ -1726,7 +1726,7 @@ function playVid(lid,id){
   S.vsel=lid;S.vview='list';S.vcur=id;$('#vPlayer').hidden=false;renderVid();
   ytLoad(function(){
     var p=((S.vl[lid]||{}).prog||{})[id]||{},start=p.done?0:Math.max(0,(p.t||0)-3);
-    if(!YTP){YTP=new YT.Player('ytp',{width:'100%',height:'100%',videoId:id,playerVars:{autoplay:1,start:Math.floor(start),rel:0,playsinline:1},events:{onStateChange:vState,onError:function(){vmsg('Bu video burada oynatılamıyor. YouTube\'da aç bağlantısını kullan.')}}})}
+    if(!YTP){YTP=new YT.Player('ytp',{width:'100%',height:'100%',videoId:id,playerVars:{autoplay:1,start:Math.floor(start),rel:0,playsinline:1},events:{onStateChange:vState,onError:function(ev){var c=ev&&ev.data,L=S.vl[S.vsel],id=S.vcur;if(L&&id&&(c===101||c===150||c===153)){var np=Object.assign({},L.prog||{});np[id]=Object.assign({},np[id]||{},{ne:true});put('videolar',S.vsel,Object.assign({},L,{prog:np}))}vmsg('Bu video burada oynatılamıyor. YouTube\'da aç bağlantısını kullan.')}}})}
     else YTP.loadVideoById({videoId:id,startSeconds:start});
     $('#vYt').href='https://www.youtube.com/watch?v='+id+'&list='+lid;
   });
