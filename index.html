@@ -566,6 +566,8 @@ svg.chart{max-width:none;width:100%}
         <div class="ps"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b id="hTime">0s 0dk</b><span>toplam süre</span></div>
       </div>
     </div>
+    <h2 class="secT">Çalışma Odası</h2>
+    <div class="panel" id="roomBox"><p class="hint" style="margin:0">Yükleniyor…</p></div>
       <h2 class="secT">Bugünün Görevleri</h2>
     <div class="panel" id="hList"></div>
   </section>
@@ -1806,6 +1808,10 @@ function renderFriends(){
   box.innerHTML=rows.map(function(x){
     return '<div class="frow"><span class="fav">'+esc(x.nick.charAt(0).toUpperCase())+'</span><div class="fin"><b>'+esc(x.nick)+'</b><small data-fp="'+esc(x.id)+'" class="'+(x.run?'on':'')+'">'+(x.run?'Aktif':'Pasif')+'</small></div><span class="ftime" data-ft="'+esc(x.id)+'">'+hms(x.ms)+'</span><button type="button" class="x" data-frdel="'+esc(x.id)+'">Çıkar</button></div>';
   }).join('');
+  var rb=$('#roomBox');
+  if(rb)rb.innerHTML=rows.length?rows.map(function(x){
+    return '<div class="frow"><span class="fav">'+esc(x.nick.charAt(0).toUpperCase())+'</span><div class="fin"><b>'+esc(x.nick)+'</b><small data-fp="'+esc(x.id)+'" class="'+(x.run?'on':'')+'">'+(x.run?'Aktif':'Pasif')+'</small></div><span class="ftime" data-ft="'+esc(x.id)+'">'+hms(x.ms)+'</span></div>';
+  }).join(''):'<p class="hint" style="margin:0 0 12px">Odada kimse yok. Arkadaşlarını Profil sekmesinden kodla ekle.</p><button type="button" class="btn small" data-go="profil">Profile git</button>';
 }
 function fmsg(t){$('#frMsg').textContent=t}
 $('#nickSave').addEventListener('click',function(){
