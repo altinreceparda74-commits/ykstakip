@@ -411,8 +411,8 @@ nav.dock button[aria-selected="true"]{background:#2b2b2b;color:#fff}
 .vbt .btn{white-space:nowrap}
 .carry{margin:10px 4px 2px}
 @media (max-width:899px){
-  nav.dock{grid-template-columns:repeat(6,1fr);gap:2px;padding:6px}
-  nav.dock button{font-size:10.5px;letter-spacing:-.2px;padding:8px 0;min-height:56px}
+  nav.dock{grid-template-columns:repeat(7,1fr);gap:1px;padding:6px}
+  nav.dock button{font-size:9.5px;letter-spacing:-.3px;padding:8px 0;min-height:56px}
   nav.dock button svg{width:22px;height:22px}
 }
 @media (max-width:480px){.vth{width:80px}.vbt .btn{padding:7px 11px;min-height:34px;font-size:13px}}
@@ -579,15 +579,6 @@ svg.chart{max-width:none;width:100%}
         <div class="ps"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b id="hTime">0s 0dk</b><span>toplam süre</span></div>
       </div>
     </div>
-    <h2 class="secT">Çalışma Odası</h2>
-    <div id="roomBox"><div class="panel"><p class="hint" style="margin:0">Yükleniyor…</p></div></div>
-    <div class="panel" id="roomForm">
-      <b>Oda kur</b>
-      <div class="row" style="margin:8px 0 16px"><label class="vh" for="rmName">Oda adı</label><input id="rmName" maxlength="24" placeholder="Oda adı (örn. 12-A)" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="btn primary" id="rmNew">Kur</button></div>
-      <b>Odaya katıl</b>
-      <div class="row" style="margin:8px 0 0"><label class="vh" for="rmCode">Oda kodu</label><input id="rmCode" maxlength="6" placeholder="Oda kodu" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0"><button type="button" class="btn primary" id="rmJoin">Katıl</button></div>
-      <p id="rmMsg" class="hint" role="status" style="margin:10px 0 0"></p>
-    </div>
       <h2 class="secT">Bugünün Görevleri</h2>
     <div class="panel" id="hList"></div>
   </section>
@@ -734,6 +725,16 @@ svg.chart{max-width:none;width:100%}
     </div>
     <div id="ytHBox" class="ythid" aria-hidden="true"></div>
   </section>
+  <section id="oda" hidden>
+    <div id="roomBox"><div class="panel"><p class="hint" style="margin:0">Yükleniyor…</p></div></div>
+    <div class="panel" id="roomForm">
+      <b>Oda kur</b>
+      <div class="row" style="margin:8px 0 16px"><label class="vh" for="rmName">Oda adı</label><input id="rmName" maxlength="24" placeholder="Oda adı (örn. 12-A)" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="btn primary" id="rmNew">Kur</button></div>
+      <b>Odaya katıl</b>
+      <div class="row" style="margin:8px 0 0"><label class="vh" for="rmCode">Oda kodu</label><input id="rmCode" maxlength="6" placeholder="Oda kodu" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0"><button type="button" class="btn primary" id="rmJoin">Katıl</button></div>
+      <p id="rmMsg" class="hint" role="status" style="margin:10px 0 0"></p>
+    </div>
+  </section>
   <section id="yukle" hidden>
     <div class="panel">
       <button type="button" class="btn small" data-go="hafta" style="margin-bottom:14px">← Plan</button>
@@ -774,6 +775,7 @@ svg.chart{max-width:none;width:100%}
     <button role="tab" data-tab="calisma" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Kronometre</span></button>
     <button role="tab" data-tab="hafta" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9.5h3M14 15.5h3"/></svg><span>Plan</span></button>
     <button role="tab" data-tab="videolar" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span>Video</span></button>
+    <button role="tab" data-tab="oda" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17.5 14c2.4 0 3.7 1.6 4 4"/></svg><span>Oda</span></button>
     <button role="tab" data-tab="analiz" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15l4-4 3 3 4-5"/></svg><span>Analiz</span></button>
     <button role="tab" data-tab="profil" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Profil</span></button>
   </nav>
@@ -888,9 +890,9 @@ function subscribe(){
 }
 
 /* ---------- sekmeler ---------- */
-var SECS=['anasayfa','calisma','hafta','denemeler','konular','videolar','yukle','profil'];
-var NAVOF={anasayfa:'anasayfa',calisma:'calisma',hafta:'hafta',yukle:'hafta',denemeler:'analiz',konular:'analiz',videolar:'videolar',profil:'profil'};
-var TITLE={anasayfa:'Anasayfa',calisma:'Kronometre',hafta:'Plan',denemeler:'Analiz',konular:'Analiz',videolar:'Video Takip',yukle:'Program Yükle',profil:'Profil'};
+var SECS=['anasayfa','calisma','hafta','denemeler','konular','videolar','oda','yukle','profil'];
+var NAVOF={anasayfa:'anasayfa',calisma:'calisma',hafta:'hafta',yukle:'hafta',denemeler:'analiz',konular:'analiz',videolar:'videolar',oda:'oda',profil:'profil'};
+var TITLE={anasayfa:'Anasayfa',calisma:'Kronometre',hafta:'Plan',denemeler:'Analiz',konular:'Analiz',videolar:'Video Takip',oda:'Çalışma Odası',yukle:'Program Yükle',profil:'Profil'};
 function showTab(name){
   if(name==='analiz')name=S.lastAn||'denemeler';
   if(SECS.indexOf(name)<0)name='anasayfa';
@@ -901,6 +903,7 @@ function showTab(name){
   $('#pageTitle').textContent=TITLE[name];
   if(name==='denemeler'||name==='konular')setTimeout(function(){if(window.__lastChart)drawChart.apply(null,window.__lastChart)},0);
   if(name==='videolar'){renderVid();if(S.vsel)crawlMeta(S.vsel)}
+  if(name==='oda')renderRoom();
   if(name==='yukle'&&!S.impTouched&&$('#impStart')){$('#impStart').value=todayStr();renderImp()}
 }
 document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){var h=b.dataset.tab==='analiz'?(S.lastAn||'denemeler'):b.dataset.tab;if(location.hash.slice(1)===h)showTab(h);else location.hash=h;window.scrollTo(0,0)})});
@@ -1952,7 +1955,7 @@ $('#frList').addEventListener('click',function(ev){
 });
 setInterval(function(){
   var rr=$('#roomBox');
-  if($('#profil').hidden&&(!rr||$('#anasayfa').hidden))return;
+  if($('#profil').hidden&&(!rr||$('#oda').hidden))return;
   var redo=false;
   document.querySelectorAll('[data-ft]').forEach(function(el){var l=liveOf(el.dataset.ft);if(l){el.textContent=hms(remoteMs(l));var p=document.querySelector('[data-fp="'+el.dataset.ft+'"]');if(p){p.textContent=l.running?'Aktif':'Pasif';p.className=l.running?'on':''}}});
   document.querySelectorAll('[data-rt]').forEach(function(t){var l=liveOf(t.dataset.rt);if(l&&((l.running?1:0)!==+t.dataset.run))redo=true});
