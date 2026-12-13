@@ -542,7 +542,9 @@ svg.chart{max-width:none;width:100%}
 .rt.on{color:#ff7a2f}
 #konular .drow{background:#1E2229;border-color:#2A2E35}
 #konular .drow[aria-pressed="true"]{border-color:#7E848D}
-#konular .bar i{background:#DADDE2}
+#konular .bar i{background:#5FD0C4}
+#konular .topic[aria-pressed="true"] .circle{background:#5FD0C4;border-color:#5FD0C4}
+#konular .topic[aria-pressed="true"] .circle::after{border-color:#0F1114}
 #konular .topics{gap:0 12px}
 #konular .topic{background:#1E2229;border:1px solid #2A2E35;border-radius:16px;margin-bottom:8px;padding:12px 14px;min-height:52px}
 #konular .topic[aria-pressed="true"] span:last-child{color:#7E848D;text-decoration:line-through;text-decoration-thickness:1px}
@@ -564,6 +566,7 @@ svg.chart{max-width:none;width:100%}
 #oda .planbar button{background:#ff7a2f;color:#050505;border-color:#ff7a2f}
 #oda .rt.on b,#oda .rt.on small{color:#ff7a2f}
 #oda .rt{color:#5c5c5c}
+@media (max-width:560px){.planbar{margin:0 0 14px}}
 </style>
 </head>
 <body>
