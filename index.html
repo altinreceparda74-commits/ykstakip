@@ -639,6 +639,7 @@ svg.chart{max-width:none;width:100%}
     <div class="panel" id="brkPanel">
       <div class="sumhead"><h2>Mola</h2><span id="brkTotal">0 dk</span></div>
       <div id="brkLive" class="brklive" hidden></div>
+      <button type="button" class="btn small" id="brkClear" hidden style="margin-bottom:8px">Bugünkü molayı sıfırla</button>
       <div id="brkToday" class="dbrk"></div>
     </div>
     <div class="panel" id="sumPanel">
@@ -972,6 +973,7 @@ function renderBrkPanel(){
   var x=S.days[td]||{},h='';
   Object.keys(x.breaks||{}).forEach(function(k){h+='<span class="mchip">'+(k==='etiketsiz'?'Etiketsiz':esc(k))+' '+Math.max(1,Math.round(x.breaks[k]/60000))+' dk</span>'});
   var key=(x.breakMs||0)+'|'+h;
+  $('#brkClear').hidden=!(x.breakMs>0);
   if(key!==brkCache){brkCache=key;$('#brkTotal').textContent=dur(x.breakMs||0);$('#brkToday').innerHTML=h}
 }
 function renderTimerBtn(){$('#tStart').textContent=S.timer.running?'Duraklat':(S.timer.accMs>0?'Devam et':'Başlat')}
@@ -1003,6 +1005,7 @@ function showBrk(){
   $('#brkChips').innerHTML=BRK.map(function(b){return '<button type="button" class="chip" data-brk="'+esc(b)+'">'+esc(b)+'</button>'}).join('')+'<button type="button" class="chip" data-brk="">Geç</button>';
   $('#brkBox').hidden=false;
 }
+var clrT=0;$('#brkClear').addEventListener('click',function(){var b=this;if(!clrT){clrT=setTimeout(function(){clrT=0;b.textContent='Bugünkü molayı sıfırla'},3000);b.textContent='Emin misin? Tekrar dokun';return}clearTimeout(clrT);clrT=0;b.textContent='Bugünkü molayı sıfırla';var td=todayStr(),cur=Object.assign({date:td,ms:0},S.days[td]||{});cur.breaks={};cur.breakMs=0;S.days[td]=cur;put('days',td,cur);brkCache='';renderBrkPanel()});
 function hideBrk(){S.pend=null;$('#brkBox').hidden=true}
 function addBreak(d,gap){
   var cur=Object.assign({date:d,ms:0},S.days[d]||{}),b=Object.assign({},cur.breaks||{});
@@ -1438,7 +1441,7 @@ function addBreakLabeled(d,gap,label){
   S.days[d]=cur;put('days',d,cur);
 }
 function startState(t,now,label){
-  var td=todayStr(),gap=t.pausedAt?now-t.pausedAt:0;
+  var td=todayStr(),gap=(t.pausedAt&&dayStr(new Date(t.pausedAt))===td)?now-t.pausedAt:0;
   if(gap>=BRK_MIN&&gap<=BRK_MAX){if(label)addBreakLabeled(td,gap,label);else addBreak(td,gap)}
   markDay(td,'first',now);
   return Object.assign({},t,{running:true,startedAt:now,day:td,pausedAt:0});
