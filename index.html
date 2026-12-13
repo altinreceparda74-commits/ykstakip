@@ -483,15 +483,15 @@ html,body{overflow-x:hidden}
 .vcard b{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vcard small{color:var(--muted);font-weight:600}
 .vcard .bar{display:block;height:5px;margin-top:2px}
-.vcard .bar i{background:#FACC15}
-.vcard.vall small{color:#FACC15}
+.vcard .bar i{background:#4ADE80}
+.vcard.vall small{color:#4ADE80}
 .vtop{display:flex;align-items:center;gap:14px;margin:0 0 14px}
 .vtop h2{margin:0;font-size:22px;min-width:0;overflow-wrap:anywhere}
 .vcols{display:block}
 /* izlendi = sarı */
-.vdone .vin small{color:#FACC15}
-.vdone .bar i{background:#FACC15}
-.vdone .vbt [data-vdone]{background:rgba(250,204,21,.14);color:#FACC15;border-color:transparent}
+.vdone .vin small{color:#4ADE80}
+.vdone .bar i{background:#4ADE80}
+.vdone .vbt [data-vdone]{background:rgba(74,222,128,.14);color:#4ADE80;border-color:transparent}
 @media (min-width:700px){.vcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:900px){
   .vcards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
@@ -542,12 +542,10 @@ svg.chart{max-width:none;width:100%}
 .rt.on{color:#ff7a2f}
 #konular .drow{background:#1E2229;border-color:#2A2E35}
 #konular .drow[aria-pressed="true"]{border-color:#7E848D}
-#konular .bar i{background:#FACC15}
+#konular .bar i{background:#DADDE2}
 #konular .topics{gap:0 12px}
 #konular .topic{background:#1E2229;border:1px solid #2A2E35;border-radius:16px;margin-bottom:8px;padding:12px 14px;min-height:52px}
-#konular .topic[aria-pressed="true"] .circle{background:#FACC15;border-color:#FACC15}
-#konular .topic[aria-pressed="true"] .circle::after{border-color:#000}
-#konular .topic[aria-pressed="true"] span:last-child{color:#FACC15;text-decoration:none}
+#konular .topic[aria-pressed="true"] span:last-child{color:#7E848D;text-decoration:line-through;text-decoration-thickness:1px}
 .rhead{display:flex;align-items:center;gap:6px;margin-bottom:14px}
 .rhead>div{flex:1;min-width:0}
 .rhead b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
