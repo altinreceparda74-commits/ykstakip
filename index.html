@@ -2023,7 +2023,10 @@ setInterval(function(){
 },1000);
 
 /* ---------- başlangıç ---------- */
-renderQuote();buildForm();renderDays();renderExams();renderTopics();renderWeek();renderTimerBtn();tick();renderRoom();showTab(location.hash.slice(1));
+renderQuote();buildForm();renderDays();renderExams();renderTopics();renderWeek();renderTimerBtn();tick();renderRoom();
+/* ilk kez açan kişi paylaşılan linkteki #sekme yüzünden başka sekmede başlamasın */
+try{if(!localStorage.getItem('ykSeen')){localStorage.setItem('ykSeen','1');if(location.hash)history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+showTab(location.hash.slice(1));
 var CFG_OK=firebaseConfig&&firebaseConfig.apiKey&&firebaseConfig.apiKey.indexOf('BURAYA')<0;
 function show(id,on){$(id).hidden=!on}
 function amsg(t){$('#aMsg').textContent=t}
