@@ -789,6 +789,7 @@ svg.chart{max-width:none;width:100%}
   </section>
 
   <section id="profil" hidden>
+    <div class="panel" id="pushPanel"><h2 style="margin-bottom:6px">Bildirimler</h2><p class="hint" id="pushTxt" style="margin:0 0 10px">Planındaki görevlerin saatinden 5 dakika önce telefonuna bildirim gelir. Uygulama kapalıyken de çalışır.</p><button type="button" class="btn primary" id="pushBtn">Bildirimleri aç</button></div>
     <div class="panel pcard"><div class="avatar" id="avatar">?</div><div class="pinfo"><b id="pNick">Profil</b><span id="who"></span></div></div>
     <div class="panel">
       <label for="nickIn">Takma ad</label>
@@ -1085,6 +1086,60 @@ $('#rmdGo').addEventListener('click',function(){rmdClose();showTab('calisma');if
 $('#rmdNot').addEventListener('click',function(){try{Notification.requestPermission().then(function(){$('#rmdNot').hidden=true})}catch(e){}});
 setInterval(rmdTick,20000);setTimeout(rmdTick,4000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)rmdTick()});
+
+/* ---------- arka plan bildirimi (Cloudflare) ---------- */
+var PUSH_API='https://studix-push.studix-recep.workers.dev',PUSH_KEY='BEX5oGmaA1lD8anrnifJmX-qzcoCJHvNFHEpnN9RnSlVsMJF-xMjVgvt9XZVv94V4m98XhqahU40BfC_VuwW_QE';
+var pushT=0,pushReg=null;
+function pushOk(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function pushIos(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
+function pushStandalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function u8(b){var p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function pushReady(){if(pushReg)return Promise.resolve(pushReg);return navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(r){pushReg=r;return r})}
+function pushPaint(){
+  var t=$('#pushTxt'),b=$('#pushBtn');if(!t||!b)return;
+  if(!pushOk()||(pushIos()&&!pushStandalone())){b.hidden=true;t.textContent=pushIos()&&pushOk()?'iPhone\'da bildirim için önce siteyi Safari\'den "Ana Ekrana Ekle" ile ekle, sonra uygulamayı oradan aç.':(pushIos()?'iPhone\'da bildirim için önce siteyi Safari\'den "Ana Ekrana Ekle" ile ekle, sonra uygulamayı oradan aç.':'Bu tarayıcı bildirimi desteklemiyor.');return}
+  b.hidden=false;
+  if(Notification.permission==='denied'){b.hidden=true;t.textContent='Bildirim izni kapalı. Telefon ayarlarından STUDIX için bildirimi aç.';return}
+  var on=localStorage.getItem('pushOn')==='1'&&Notification.permission==='granted';
+  b.textContent=on?'Bildirimleri kapat':'Bildirimleri aç';
+  t.textContent=on?'Bildirimler açık. Görev saatinden 5 dakika önce haber gelir, uygulama kapalıyken de.':'Planındaki görevlerin saatinden 5 dakika önce telefonuna bildirim gelir. Uygulama kapalıyken de çalışır.';
+}
+function pushItems(){
+  var out=[],now=new Date();
+  for(var k=0;k<3;k++){
+    var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k),ds=dayStr(d);
+    tasksOn(ds).forEach(function(it,i){
+      if(!it||it.done)return;var sp=splitTime(it.t||''),st=rmdMin(sp.rg);if(st<0)return;
+      out.push({k:ds+'|'+i+'|'+st,at:d.getTime()+(st-5)*60000,title:sp.text,rg:sp.rg});
+    });
+  }
+  return out;
+}
+function pushSchedule(){
+  if(!pushOk()||localStorage.getItem('pushOn')!=='1'||Notification.permission!=='granted')return;
+  clearTimeout(pushT);pushT=setTimeout(function(){
+    pushReady().then(function(r){return r.pushManager.getSubscription()}).then(function(sub){
+      if(!sub)return;
+      return fetch(PUSH_API+'/sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),items:pushItems()})});
+    }).catch(function(){});
+  },3000);
+}
+function pushMsg(m){var t=$('#pushTxt');if(t)t.textContent=m}
+$('#pushBtn').addEventListener('click',function(){
+  if(!pushOk())return;
+  if(localStorage.getItem('pushOn')==='1'&&Notification.permission==='granted'){
+    pushReady().then(function(r){return r.pushManager.getSubscription()}).then(function(sub){
+      localStorage.setItem('pushOn','0');
+      if(!sub){pushPaint();return}
+      var j=sub.toJSON();return sub.unsubscribe().then(function(){return fetch(PUSH_API+'/unsub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:j})})}).then(pushPaint)
+    }).catch(function(){pushPaint()});return;
+  }
+  Notification.requestPermission().then(function(p){
+    if(p!=='granted'){pushPaint();return}
+    return pushReady().then(function(r){return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(PUSH_KEY)})}).then(function(){localStorage.setItem('pushOn','1');pushPaint();pushSchedule()});
+  }).catch(function(e){pushMsg('Bildirim açılamadı. Tekrar dene.')});
+});
+pushPaint();if(localStorage.getItem('pushOn')==='1')pushReady().catch(function(){});
 setInterval(tick,250);
 setInterval(function(){if(S.timer.running)syncToday()},60000);
 window.addEventListener('pagehide',function(){if(S.timer.running)syncToday()});
@@ -1350,7 +1405,7 @@ function timesHtml(d){var x=S.days[d];return (x&&x.first)?' · Çalışma '+hm(x
 function planTime(d){var w=S.weeks[mondayOf(d)],t=w&&w.times&&w.times[d];return t||null}
 function dayTimes(d){var t=planTime(d);return t?(t.s+(t.e?' – '+t.e:'')):''}
 function stripTimes(d){var t=planTime(d);return t?'<i class="dpt">'+t.s+(t.e?'<br>'+t.e:'')+'</i>':''}
-function renderWeek(){renderHome();
+function renderWeek(){renderHome();try{pushSchedule()}catch(e){}
   var ws=S.weekStart,td=todayStr(),keep={},act=document.activeElement&&document.activeElement.id;
   $('#wkLabel').textContent=weekLabel(ws);
   if(S.selIdx==null){var x=Math.round((new Date(td+'T12:00:00')-new Date(ws+'T12:00:00'))/86400000);S.selIdx=(x>=0&&x<7)?x:0}
