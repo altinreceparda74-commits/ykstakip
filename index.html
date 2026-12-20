@@ -1129,11 +1129,12 @@ setInterval(tick,250);
 setInterval(function(){if(S.timer.running)syncToday()},60000);
 window.addEventListener('pagehide',function(){if(S.timer.running)syncToday()});
 
+function brkRecent(d){if(!d)return true;var a=new Date(todayStr()+'T12:00:00'),b=new Date(d+'T12:00:00');return Math.round((a-b)/86400000)<=6}
 function subInfo(x){
   var h='';
   if(x.first)h+='<div class="dsub">Çalışma '+hm(x.first)+(x.last?' – '+hm(x.last):'')+'</div>';
   if(x.tyt||x.ayt)h+='<div class="dsub">TYT '+dur(x.tyt||0)+' · AYT '+dur(x.ayt||0)+'</div>';
-  if(x.breakMs){
+  if(x.breakMs&&brkRecent(x.date)){
     var bl=Object.keys(x.breaks||{}).map(function(k){return '<span class="mchip">'+(k==='etiketsiz'?'Etiketsiz':esc(k))+' '+Math.max(1,Math.round(x.breaks[k]/60000))+' dk</span>'}).join('');
     h+='<div class="dbrk"><span class="mchip tot">Mola '+dur(x.breakMs)+'</span>'+bl+'</div>';
   }
@@ -1385,7 +1386,7 @@ function ttHtml(t){
   var sp=splitTime(t),d=dersOf(sp.text),sub=[d.n,sp.rg].filter(Boolean).join(' · ');
   return esc(sp.text)+(sub?'<small class="tmr">'+esc(sub)+'</small>':'');
 }
-function breakHtml(d){var x=S.days[d];return (x&&x.breakMs)?' · <span class="ylw">Mola '+dur(x.breakMs)+'</span>':''}
+function breakHtml(d){var x=S.days[d];return (x&&x.breakMs&&brkRecent(d))?' · <span class="ylw">Mola '+dur(x.breakMs)+'</span>':''}
 function timesHtml(d){var x=S.days[d];return (x&&x.first)?' · Çalışma '+hm(x.first)+(x.last?' – '+hm(x.last):''):''}
 function planTime(d){var w=S.weeks[mondayOf(d)],t=w&&w.times&&w.times[d];return t||null}
 function dayTimes(d){var t=planTime(d);return t?(t.s+(t.e?' – '+t.e:'')):''}
