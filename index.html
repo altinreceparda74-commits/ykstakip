@@ -814,6 +814,7 @@ button.primary,.btn.primary{background:#F4EDE0!important;color:#0A0A0A!important
       <div class="srow col"><b>Arkadaş Ekle</b><div class="row"><label class="vh" for="frCode">Arkadaşının kodu</label><input id="frCode" placeholder="Arkadaşının kodu" maxlength="8" autocomplete="off" autocapitalize="characters"><button type="button" class="btn primary" id="frAdd">Ekle</button></div><p id="frMsg" class="hint" role="status" style="margin:0"></p></div>
       <div class="srow col"><div class="rowbetween"><b>Arkadaş Listesi</b><span id="frCount" class="hint" style="margin:0">0 arkadaş</span></div><div id="frList"></div></div>
     </div>
+    <button type="button" class="btn wide" id="updBtn" style="margin-bottom:10px">Uygulamayı güncelle</button>
     <button type="button" class="btn wide" id="outBtn">Çıkış yap</button>
   </section>
   <nav class="dock" role="tablist" aria-label="Bölümler">
@@ -2131,6 +2132,14 @@ if(!CFG_OK){
   });
 }
 })();
+</script>
+<script>
+document.getElementById('updBtn').addEventListener('click',async function(){
+  var b=this;b.disabled=true;b.textContent='Güncelleniyor…';
+  try{if(window.caches){var k=await caches.keys();await Promise.all(k.map(function(x){return caches.delete(x)}))}}catch(e){}
+  try{if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.update()}))}}catch(e){}
+  location.replace(location.pathname+'?g='+Date.now());
+});
 </script>
 </body>
 </html>
