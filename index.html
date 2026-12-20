@@ -1059,14 +1059,16 @@ $('#tReset').addEventListener('click',function(){
 /* ---------- ders hatırlatıcısı ---------- */
 var rmdCur=null,rmdSeen={};try{rmdSeen=JSON.parse(localStorage.getItem('rmdSeen')||'{}')}catch(e){}
 function rmdMin(h){var m=/^(\d{1,2}):(\d{2})/.exec(h||'');return m?(+m[1])*60+(+m[2]):-1}
+function rmdDay(td){
+  var t=planTime(td);if(!t||!t.s)return null;var st=rmdMin(t.s);if(st<0)return null;
+  var en=t.e?rmdMin(t.e):st+120;if(en<=st)en=st+120;
+  var n=tasksOn(td).filter(function(it){return it&&!it.done}).length;
+  return {st:st,en:en,rg:t.s+(t.e?' – '+t.e:''),title:'Bugünkü programın başlıyor'+(n?' · '+n+' görev':'')};
+}
 function rmdFind(){
-  var td=todayStr(),nowd=new Date(),nm=nowd.getHours()*60+nowd.getMinutes(),list=tasksOn(td),best=null;
-  list.forEach(function(it,i){
-    if(!it||it.done)return;var sp=splitTime(it.t||''),st=rmdMin(sp.rg);if(st<0)return;
-    var parts=sp.rg.split('–'),en=parts[1]?rmdMin(parts[1].trim()):st+60;if(en<=st)en=st+60;
-    if(nm>=st-5&&nm<en){var k=td+'|'+i+'|'+st;if(rmdSeen[k])return;if(!best||st<best.st)best={k:k,st:st,title:sp.text,rg:sp.rg}}
-  });
-  return best;
+  var td=todayStr(),nowd=new Date(),nm=nowd.getHours()*60+nowd.getMinutes(),dd=rmdDay(td);
+  if(dd&&nm>=dd.st-5&&nm<dd.en){var k=td+'|gun|'+dd.st;if(!rmdSeen[k])return {k:k,st:dd.st,title:dd.title,rg:dd.rg}}
+  return null;
 }
 function rmdShow(r){
   rmdCur=r;$('#rmdT').textContent=r.title;$('#rmdS').textContent=r.rg+(r.st*1>=0?'':'');
@@ -1107,11 +1109,10 @@ function pushPaint(){
 function pushItems(){
   var out=[],now=new Date();
   for(var k=0;k<3;k++){
-    var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k),ds=dayStr(d);
-    tasksOn(ds).forEach(function(it,i){
-      if(!it||it.done)return;var sp=splitTime(it.t||''),st=rmdMin(sp.rg);if(st<0)return;
-      out.push({k:ds+'|'+i+'|'+st,at:d.getTime()+(st-5)*60000,title:sp.text,rg:sp.rg});
-    });
+    var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k),ds=dayStr(d),t=planTime(ds);
+    if(!t||!t.s)continue;var st=rmdMin(t.s);if(st<0)continue;
+    var n=tasksOn(ds).filter(function(it){return it&&!it.done}).length;
+    out.push({k:ds+'|gun|'+st,at:d.getTime()+(st-5)*60000,title:'Bugünkü programın başlıyor'+(n?' · '+n+' görev':''),rg:t.s+(t.e?' – '+t.e:'')});
   }
   return out;
 }
