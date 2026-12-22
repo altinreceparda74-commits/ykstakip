@@ -324,6 +324,15 @@ nav.dock button[aria-selected="true"]{background:#161B23;color:#E6EDF5}
 .drow .bar{min-width:60px}.chev{display:none}.dct{display:none}
 .tmr{display:block;margin-top:4px;color:#9b9b9b;font:600 14px var(--body)}
 .tk .topic[aria-pressed="true"] .tmr{color:#666}
+#dayList .wkh{grid-column:1/-1;list-style:none;padding:14px 2px 6px}
+#dayList .wkh .dd{font-size:16px}
+#dayList .wkh .dbrk{margin-top:8px}
+#dayList .wkd summary{list-style:none;cursor:pointer}
+#dayList .wkd summary::-webkit-details-marker{display:none}
+#dayList .wkd summary .dbrk{margin-top:10px}
+#dayList .wkdays{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+#dayList .wkday{display:flex;align-items:center;gap:10px;justify-content:space-between;color:var(--muted);font-size:14px;font-weight:600}
+#dayList .wkday span:first-child{flex:1}
 #dayList .li.dli{display:block;padding:16px}
 .dh{display:flex;align-items:center;gap:12px}
 .dd{flex:1;min-width:0;font-weight:700}
@@ -1130,7 +1139,7 @@ setInterval(tick,250);
 setInterval(function(){if(S.timer.running)syncToday()},60000);
 window.addEventListener('pagehide',function(){if(S.timer.running)syncToday()});
 
-function brkRecent(d){if(!d)return true;var a=new Date(todayStr()+'T12:00:00'),b=new Date(d+'T12:00:00');return Math.round((a-b)/86400000)<=6}
+function brkRecent(){return true}
 function subInfo(x){
   var h='';
   if(x.first)h+='<div class="dsub">Çalışma '+hm(x.first)+(x.last?' – '+hm(x.last):'')+'</div>';
@@ -1152,9 +1161,26 @@ function renderDays(){
     '<div class="stat"><b>'+nf(last7/3600000)+' sa</b><span>Son 7 kayıt</span></div>'+
     '<div class="stat"><b>'+nf(list.reduce(function(s,x){return s+(x.tyt||0)},0)/3600000)+' sa</b><span>Toplam TYT</span></div>'+
     '<div class="stat"><b>'+nf(list.reduce(function(s,x){return s+(x.ayt||0)},0)/3600000)+' sa</b><span>Toplam AYT</span></div>':'';
-  $('#dayList').innerHTML=list.length?list.map(function(x){
+  function dayCard(x){
     return '<li class="li dli"><div class="dh"><span class="dd">'+fmtDate(x.date)+' '+esc(dow(x.date))+'</span><b class="dt">'+dur(x.ms)+'</b><button class="btn small danger" data-del-day="'+esc(x.date)+'" aria-label="'+fmtDate(x.date)+' kaydını sil">Sil</button></div><div class="bar"><i style="width:'+(max?Math.round(x.ms/max*100):0)+'%"></i></div>'+subInfo(x)+'</li>';
-  }).join(''):'<li class="empty">Henüz kayıtlı gün yok.</li>';
+  }
+  function wkEnd(m){var d=new Date(m+'T12:00:00');d.setDate(d.getDate()+6);return dayStr(d)}
+  function wkSums(a){return {w:a.reduce(function(s,x){return s+x.ms},0),b:a.reduce(function(s,x){return s+(x.breakMs||0)},0)}}
+  var thisMon=mondayOf(todayStr()),groups={};
+  list.forEach(function(x){var m=mondayOf(x.date);(groups[m]=groups[m]||[]).push(x)});
+  var html='';
+  var cur=groups[thisMon]||[],cs=wkSums(cur);
+  html+='<li class="wkh"><div class="dh"><span class="dd">Bu hafta · '+fmtDate(thisMon)+' – '+fmtDate(wkEnd(thisMon))+'</span></div><div class="dbrk"><span class="mchip tot">Çalışma '+dur(cs.w)+'</span><span class="mchip tot">Mola '+dur(cs.b)+'</span></div></li>';
+  html+=cur.length?cur.map(dayCard).join(''):'<li class="empty">Bu hafta henüz kayıt yok.</li>';
+  var past=Object.keys(groups).filter(function(m){return m<thisMon}).sort().reverse();
+  if(past.length){
+    html+='<li class="wkh"><div class="dh"><span class="dd">Geçmiş haftalar</span></div></li>';
+    html+=past.map(function(m){
+      var a=groups[m],sm=wkSums(a);
+      return '<li class="li dli"><details class="wkd"><summary><div class="dh"><span class="dd">'+fmtDate(m)+' – '+fmtDate(wkEnd(m))+'</span></div><div class="dbrk"><span class="mchip tot">Çalışma '+dur(sm.w)+'</span><span class="mchip tot">Mola '+dur(sm.b)+'</span></div></summary><ul class="wkdays">'+a.map(function(x){return '<li class="wkday"><span>'+fmtDate(x.date)+' '+esc(dow(x.date))+'</span><span>'+dur(x.ms)+(x.breakMs?' · mola '+dur(x.breakMs):'')+'</span><button class="btn small danger" data-del-day="'+esc(x.date)+'" aria-label="'+fmtDate(x.date)+' kaydını sil">Sil</button></li>'}).join('')+'</ul></details></li>';
+    }).join('');
+  }
+  $('#dayList').innerHTML=list.length?html:'<li class="empty">Henüz kayıtlı gün yok.</li>';
 }
 var delArm={};
 document.addEventListener('click',function(e){
