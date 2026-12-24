@@ -682,7 +682,6 @@ svg.chart{max-width:none;width:100%}
     </div>
     <div class="panel" id="dayPanel">
       <h2>Günlük çalışma süreleri</h2>
-      <div id="dayStats" class="stats"></div>
       <ul id="dayList" class="list"></ul>
     </div>
   </section>
@@ -1154,7 +1153,7 @@ function renderDays(){
   var list=Object.keys(S.days).map(function(k){return S.days[k]}).sort(function(a,b){return b.date.localeCompare(a.date)});
   var tot=list.reduce(function(s,x){return s+x.ms},0), max=list.reduce(function(m,x){return Math.max(m,x.ms)},0);
   var last7=list.slice(0,7).reduce(function(s,x){return s+x.ms},0);
-  $('#dayStats').innerHTML=list.length?
+  var _ds=$('#dayStats');if(_ds)_ds.innerHTML=list.length?
     '<div class="stat"><b>'+nf(tot/3600000)+' sa</b><span>Toplam</span></div>'+
     '<div class="stat"><b>'+nf(tot/3600000/list.length)+' sa</b><span>Günlük ortalama</span></div>'+
     '<div class="stat"><b>'+dur(max)+'</b><span>En uzun gün</span></div>'+
