@@ -383,7 +383,9 @@ nav.dock button[aria-selected="true"]{background:#262321;color:#F2EDE8}
 /* pomodoro, seri, hata defteri */
 .pclock{font:800 76px/1 var(--body);font-variant-numeric:tabular-nums;text-align:center;margin:10px 0 2px;letter-spacing:-1px}
 .tfix{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tfix .pre{background:#262321}
-.tform{display:flex;gap:8px;margin:14px 0}.tform input{flex:1;width:100%;text-align:center}
+.tring{margin:4px auto 10px}#testRing{fill:none;stroke:#FF9A3D;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .5s}
+.tstep{display:flex;align-items:center;justify-content:center;gap:22px;margin-bottom:12px}.tstep b{font-size:20px;min-width:110px;text-align:center}.tstep .iconbtn{font-size:24px;font-weight:700;min-width:46px;min-height:46px}
+.tquick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.tfix{margin-bottom:12px}
 .tsaved{justify-content:center}.tchip{display:inline-flex;align-items:center}.tchip .chip:first-child{border-radius:999px 0 0 999px;padding-right:10px}.tchip .chip:last-child{border-radius:0 999px 999px 0;border-left:0;padding:0 12px}
 .pphase{text-align:center;color:var(--muted);font-weight:700;min-height:22px;margin-bottom:14px}
 .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -657,17 +659,25 @@ svg.chart{max-width:none;width:100%}
       </div>
     </div>
     <div class="panel pomo" id="testPanel" hidden>
-      <div id="testClock" class="pclock" role="timer">30:00</div>
-      <div id="testPhase" class="pphase"></div>
+      <div id="testTitle" class="pphase"></div>
+      <div class="ringwrap tring">
+        <svg class="ring" viewBox="0 0 220 220" aria-hidden="true"><circle class="rb" cx="110" cy="110" r="96"/><circle id="testRing" cx="110" cy="110" r="96" stroke-dasharray="603.2" stroke-dashoffset="0" transform="rotate(-90 110 110)"/></svg>
+        <div class="ringin"><div id="testClock" class="clock" role="timer">30:00</div></div>
+      </div>
+      <div id="testPhase" class="pphase" aria-live="polite"></div>
       <div id="testSetup">
+        <input id="testMin" type="hidden" value="30">
+        <div class="tstep"><button type="button" class="iconbtn" data-tstep="-1" aria-label="Süreyi azalt">−</button><b id="testLabel">30 dk</b><button type="button" class="iconbtn" data-tstep="1" aria-label="Süreyi artır">+</button></div>
+        <div class="tquick"><button type="button" class="chip" data-tq="20">20 dk</button><button type="button" class="chip" data-tq="30">30 dk</button><button type="button" class="chip" data-tq="40">40 dk</button></div>
         <div class="tfix"><button type="button" class="pre" data-tfix="tyt" data-m="165" data-n="TYT deneme"><b>TYT deneme</b><span>2 sa 45 dk</span></button><button type="button" class="pre" data-tfix="ayt" data-m="180" data-n="AYT deneme"><b>AYT deneme</b><span>3 saat</span></button></div>
-        <div id="testSaved" class="chips tsaved" style="margin-top:12px"></div>
-        <div class="tform"><input id="testMin" type="number" inputmode="numeric" min="1" max="300" value="30" aria-label="Dakika"><button type="button" id="testSave" class="btn">Kaydet</button></div>
-        <div class="seg" role="group" aria-label="Çalışma türü" style="margin:0 0 4px"><button type="button" id="tCatTyt" aria-pressed="true">TYT</button><button type="button" id="tCatAyt" aria-pressed="false">AYT</button></div>
-        <button type="button" id="testStart" class="btn primary wide">başla</button>
+        <div id="testSaved" class="chips tsaved"></div>
+        <div style="text-align:center;margin-bottom:12px"><button type="button" id="testSave" class="btn small">+ Süreyi kaydet</button></div>
+        <div style="text-align:center"><div class="seg" role="group" aria-label="Çalışma türü"><button type="button" id="tCatTyt" aria-pressed="true">TYT</button><button type="button" id="tCatAyt" aria-pressed="false">AYT</button></div></div>
+        <button type="button" id="testStart" class="btn primary wide">Başla</button>
       </div>
       <div id="testRun" hidden>
-        <div class="row" style="justify-content:center"><button type="button" id="testPause" class="btn primary">Duraklat</button><button type="button" id="testStop" class="btn danger">Bitir</button></div>
+        <button type="button" id="testPause" class="btn primary wide">Duraklat</button>
+        <button type="button" id="testStop" class="btn danger wide">Bitir</button>
       </div>
     </div>
     <div class="panel hero" id="heroPanel">
@@ -1701,8 +1711,13 @@ function renderTest(){
   var p=pomo(),active=!!(p&&p.test&&p.phase!=='done');
   var ayt=S.timer.cat==='ayt';
   $('#tCatTyt').setAttribute('aria-pressed',!ayt);$('#tCatAyt').setAttribute('aria-pressed',ayt);
-  el.textContent=fmtCd(active?(p.run?p.endAt-Date.now():p.left):testMinutes()*60000);
-  $('#testPhase').textContent=active?((p.name||'Zamanlayıcı')+(p.run?'':' · duraklatıldı')):testMsg;
+  var m=testMinutes(),total=(active?p.f:m)*60000,rem=active?Math.max(0,p.run?p.endAt-Date.now():p.left):total;
+  el.textContent=fmtCd(rem);
+  $('#testRing').style.strokeDashoffset=603.2*(1-(total?rem/total:0));
+  $('#testTitle').textContent=active?((p.name||(ayt?'AYT':'TYT'))+' · '+durShort(p.f)):'';
+  $('#testPhase').textContent=active?(p.run?'':'Duraklatıldı'):testMsg;
+  $('#testLabel').textContent=durShort(m);
+  document.querySelectorAll('[data-tq]').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.tq===m)});
   $('#testSetup').hidden=active;$('#testRun').hidden=!active;
   $('#testPause').textContent=(p&&p.run)?'Duraklat':'Devam et';
 }
@@ -1712,7 +1727,12 @@ function renderTestSaved(){
 var testSel='';
 function durShort(m){var h=Math.floor(m/60),x=m%60;return (h?h+' sa':'')+(h&&x?' ':'')+(x||!h?x+' dk':'')}
 document.querySelectorAll('[data-tfix]').forEach(function(b){b.addEventListener('click',function(){$('#testMin').value=b.dataset.m;testSel=b.dataset.n;testMsg='';setCat(b.dataset.tfix);renderTest()})});
-$('#testMin').addEventListener('input',function(){testMsg='';testSel='';renderTest()});
+function setTestMin(m){$('#testMin').value=Math.min(300,Math.max(1,m));testSel='';testMsg='';renderTest()}
+document.querySelectorAll('[data-tstep]').forEach(function(b){b.addEventListener('click',function(){
+  var m=testMinutes(),d=+b.dataset.tstep;
+  setTestMin(d>0?(m<5?m+1:(Math.floor(m/5)+1)*5):(m<=5?m-1:(Math.ceil(m/5)-1)*5));
+})});
+document.querySelectorAll('[data-tq]').forEach(function(b){b.addEventListener('click',function(){setTestMin(+b.dataset.tq)})});
 $('#testSave').addEventListener('click',function(){
   var m=testMinutes();if(!m)return;
   if(!(S.tests||[]).some(function(x){return x.m===m})){S.tests=(S.tests||[]).concat([{m:m}]);saveSettings()}
