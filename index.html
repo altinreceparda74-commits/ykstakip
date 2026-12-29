@@ -382,6 +382,8 @@ nav.dock button[aria-selected="true"]{background:#262321;color:#F2EDE8}
 .dtm{font-weight:700;font-size:15px;margin-left:10px;color:#F2EDE8;font-variant-numeric:tabular-nums}
 /* pomodoro, seri, hata defteri */
 .pclock{font:800 76px/1 var(--body);font-variant-numeric:tabular-nums;text-align:center;margin:10px 0 2px;letter-spacing:-1px}
+.tform{display:flex;gap:8px;margin:14px 0}.tform input{flex:1;width:100%;text-align:center}
+.tsaved{justify-content:center}.tchip{display:inline-flex;align-items:center}.tchip .chip:first-child{border-radius:999px 0 0 999px;padding-right:10px}.tchip .chip:last-child{border-radius:0 999px 999px 0;border-left:0;padding:0 12px}
 .pphase{text-align:center;color:var(--muted);font-weight:700;min-height:22px;margin-bottom:14px}
 .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .pre{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 4px;border:0;border-radius:20px;background:#1B1917;color:#F2EDE8;cursor:pointer;font-family:var(--body)}
@@ -407,7 +409,7 @@ nav.dock button[aria-selected="true"]{background:#262321;color:#F2EDE8}
 #hList .topic{padding:14px 4px;font-size:17px}
 @media (min-width:900px){
   #calisma>.subseg{grid-column:1/-1}
-  #calisma>#heroPanel,#calisma>#pomoPanel{grid-column:1;grid-row:2/4}
+  #calisma>#heroPanel,#calisma>#pomoPanel,#calisma>#testPanel{grid-column:1;grid-row:2/4}
   #calisma>#brkPanel{grid-column:2;grid-row:2}
   #calisma>#sumPanel{grid-column:2;grid-row:3}
   #calisma>#dayPanel{grid-column:1/-1}
@@ -628,7 +630,7 @@ svg.chart{max-width:none;width:100%}
     <div class="panel" id="hList"></div>
   </section>
   <section id="calisma">
-    <div class="seg subseg" role="group" aria-label="Mod"><button type="button" data-mode="sw" aria-pressed="true">Kronometre</button><button type="button" data-mode="pomo" aria-pressed="false">Pomodoro</button></div>
+    <div class="seg subseg" role="group" aria-label="Mod"><button type="button" data-mode="sw" aria-pressed="true">Kronometre</button><button type="button" data-mode="pomo" aria-pressed="false">Pomodoro</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div>
     <div class="panel pomo" id="pomoPanel" hidden>
       <div id="pomoClock" class="pclock" role="timer">25:00</div>
       <div id="pomoPhase" class="pphase"></div>
@@ -651,6 +653,19 @@ svg.chart{max-width:none;width:100%}
       <div id="pomoRun" hidden>
         <p id="pRound" class="hint" style="text-align:center"></p>
         <div class="row" style="justify-content:center"><button type="button" id="pPause" class="btn primary">Duraklat</button><button type="button" id="pStop" class="btn danger">Bitir</button></div>
+      </div>
+    </div>
+    <div class="panel pomo" id="testPanel" hidden>
+      <div id="testClock" class="pclock" role="timer">30:00</div>
+      <div id="testPhase" class="pphase"></div>
+      <div id="testSetup">
+        <div id="testSaved" class="chips tsaved"></div>
+        <div class="tform"><input id="testName" type="text" maxlength="20" placeholder="isim" aria-label="Süre adı"><input id="testMin" type="number" inputmode="numeric" min="1" max="300" value="30" aria-label="Dakika"><button type="button" id="testSave" class="btn">Kaydet</button></div>
+        <div class="seg" role="group" aria-label="Çalışma türü" style="margin:0 0 4px"><button type="button" id="tCatTyt" aria-pressed="true">TYT</button><button type="button" id="tCatAyt" aria-pressed="false">AYT</button></div>
+        <button type="button" id="testStart" class="btn primary wide">başla</button>
+      </div>
+      <div id="testRun" hidden>
+        <div class="row" style="justify-content:center"><button type="button" id="testPause" class="btn primary">Duraklat</button><button type="button" id="testStop" class="btn danger">Bitir</button></div>
       </div>
     </div>
     <div class="panel hero" id="heroPanel">
@@ -919,7 +934,7 @@ function applyColl(coll,map){
   else if(coll==='videolar'){S.vl=map;renderVid()}
   else if(coll==='timer'){var t=map.main;if(t){S.timer={running:!!t.running,startedAt:t.startedAt||0,accMs:t.accMs||0,accTyt:t.accTyt||0,accAyt:t.accAyt||0,cat:t.cat==='ayt'?'ayt':'tyt',pausedAt:t.pausedAt||0,day:t.day||'',pomo:t.pomo||null}}tick();renderTimerBtn();renderCat()}
   else if(coll==='progress'){var p=map.main;S.done=(p&&p.done)||{};renderTopics()}
-  else if(coll==='settings'){var s=map.main;S.goalH=(s&&s.goalH)||4;var gi=$('#goalIn');if(gi&&document.activeElement!==gi)gi.value=S.goalH;renderSummary()}
+  else if(coll==='settings'){var s=map.main;S.goalH=(s&&s.goalH)||4;S.tests=(s&&s.tests)||[];renderTestSaved();var gi=$('#goalIn');if(gi&&document.activeElement!==gi)gi.value=S.goalH;renderSummary()}
 }
 function subscribe(){
   ['days','exams','weeks','videolar'].forEach(function(c){
@@ -939,7 +954,7 @@ function showTab(name){
   if(name==='analiz')name='denemeler';
   if(SECS.indexOf(name)<0)name='anasayfa';
   if(name==='denemeler'||name==='konular')S.lastAn=name;
-  if(name==='calisma'&&!S.modeInit){S.modeInit=1;var pp=S.timer.pomo;if(pp&&pp.phase!=='done')S.mode='pomo';applyMode()}
+  if(name==='calisma'&&!S.modeInit){S.modeInit=1;var pp=S.timer.pomo;if(pp&&pp.phase!=='done')S.mode=pp.test?'test':'pomo';applyMode()}
   SECS.forEach(function(t){$('#'+t).hidden=(t!==name)});
   document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===NAVOF[name]?'true':'false')});
   $('#pageTitle').textContent=TITLE[name];
@@ -991,7 +1006,7 @@ function rollover(){
   S.timer={running:false,startedAt:0,accMs:0,accTyt:0,accAyt:0,cat:t.cat||'tyt',pausedAt:t.pausedAt||0,day:td,pomo:t.pomo||null};
   put('timer','main',S.timer);renderTimerBtn();
 }
-function tick(){pomoTick();renderPomo();renderBrkPanel();rollover();var ms=elapsed(),s=Math.floor(ms/1000);$('#clock').textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);renderCatLine();renderSummary()}
+function tick(){pomoTick();renderPomo();renderTest();renderBrkPanel();rollover();var ms=elapsed(),s=Math.floor(ms/1000);$('#clock').textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);renderCatLine();renderSummary()}
 var brkCache='';
 function renderBrkPanel(){
   var t=S.timer,td=todayStr(),lv=$('#brkLive');if(!lv)return;
@@ -1349,7 +1364,7 @@ function renderSummary(){
 }
 $('#goalIn').addEventListener('change',function(){
   var v=parseFloat(this.value);if(!(v>0))v=4;v=Math.min(16,Math.max(0.5,v));
-  S.goalH=v;this.value=v;put('settings','main',{goalH:v});renderSummary();
+  S.goalH=v;this.value=v;saveSettings();renderSummary();
 });
 
 /* ---------- konu takibi ---------- */
@@ -1612,14 +1627,14 @@ function pomoTick(){
       }else{p.phase='done';p.run=false}
     }
     saveTimer(Object.assign({},t,{pomo:p}));
-    if(loud)beep();
+    if(p.test){if(p.phase==='done'){testMsg='Süre doldu';alarm();wakeOff()}}else if(loud)beep();
   }finally{pomoBusy=false}
 }
 function fmtCd(ms){var s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return h?pad(h)+':'+pad(m)+':'+pad(x):pad(m)+':'+pad(x)}
 var pomoKey='';
 function renderPomo(){
   var el=$('#pomoClock');if(!el)return;
-  var p=pomo(),active=p&&p.phase!=='done';
+  var p=pomo();if(p&&p.test)p=null;var active=p&&p.phase!=='done';
   var pc=S.timer.cat==='ayt'?'ayt':'tyt';
   $('#pCatTyt').setAttribute('aria-pressed',pc==='tyt');$('#pCatAyt').setAttribute('aria-pressed',pc==='ayt');
   var c=S.pset;
@@ -1646,10 +1661,10 @@ function renderPomo(){
 }
 var PRE={klasik:[25,5],uzun:[50,10],derin:[90,15]};
 function applyMode(){
-  var pm=S.mode==='pomo';
-  $('#heroPanel').hidden=pm;$('#pomoPanel').hidden=!pm;
+  var pm=S.mode==='pomo',tm=S.mode==='test';
+  $('#heroPanel').hidden=pm||tm;$('#pomoPanel').hidden=!pm;$('#testPanel').hidden=!tm;
   document.querySelectorAll('[data-mode]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mode===S.mode)});
-  renderPomo();
+  renderPomo();renderTest();
 }
 document.addEventListener('click',function(e){
   var m=e.target.closest('[data-mode]');if(m){S.mode=m.dataset.mode;applyMode();return}
@@ -1665,6 +1680,60 @@ $('#pPause').addEventListener('click',function(){var p=pomo();if(p&&p.run)pomoPa
 $('#pStop').addEventListener('click',pomoStop);
 $('#pCatTyt').addEventListener('click',function(){setCat('tyt')});
 $('#pCatAyt').addEventListener('click',function(){setCat('ayt')});
+/* ---------- test zamanlayıcı (tek turluk geri sayım; süre çalışma saatine yazılır) ---------- */
+var testMsg='',audioCtx=null,wakeLk=null;
+function saveSettings(){put('settings','main',{goalH:S.goalH||4,tests:S.tests||[]})}
+function audioOpen(){try{var C=window.AudioContext||window.webkitAudioContext;if(!audioCtx)audioCtx=new C();if(audioCtx.state!=='running')audioCtx.resume()}catch(e){}}
+function alarm(){
+  try{audioOpen();var c=audioCtx,t0=c.currentTime;
+    for(var i=0;i<12;i++){var o=c.createOscillator(),g=c.createGain(),at=t0+i*.3+Math.floor(i/3)*.4;o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.35;o.start(at);o.stop(at+.2)}
+  }catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,600])}catch(e){}
+}
+function wakeOn(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wakeLk=w}).catch(function(){})}catch(e){}}
+function wakeOff(){try{if(wakeLk)wakeLk.release()}catch(e){}wakeLk=null}
+document.addEventListener('visibilitychange',function(){var p=pomo();if(!document.hidden&&p&&p.test&&p.run)wakeOn()});
+function testMinutes(){var v=Math.round(+$('#testMin').value);return v>=1&&v<=300?v:0}
+function renderTest(){
+  var el=$('#testClock');if(!el)return;
+  var p=pomo(),active=!!(p&&p.test&&p.phase!=='done');
+  var ayt=S.timer.cat==='ayt';
+  $('#tCatTyt').setAttribute('aria-pressed',!ayt);$('#tCatAyt').setAttribute('aria-pressed',ayt);
+  el.textContent=fmtCd(active?(p.run?p.endAt-Date.now():p.left):testMinutes()*60000);
+  $('#testPhase').textContent=active?((p.name||'Test')+(p.run?'':' · duraklatıldı')):testMsg;
+  $('#testSetup').hidden=active;$('#testRun').hidden=!active;
+  $('#testPause').textContent=(p&&p.run)?'Duraklat':'Devam et';
+}
+function renderTestSaved(){
+  $('#testSaved').innerHTML=(S.tests||[]).map(function(x,i){return '<span class="tchip"><button type="button" class="chip" data-tpick="'+i+'">'+(x.n?esc(x.n)+' · ':'')+x.m+' dk</button><button type="button" class="chip" data-tdel="'+i+'" aria-label="Sil">×</button></span>'}).join('');
+}
+var testSel='';
+$('#testMin').addEventListener('input',function(){testMsg='';testSel='';renderTest()});
+$('#testSave').addEventListener('click',function(){
+  var m=testMinutes();if(!m)return;var n=$('#testName').value.trim();
+  if(!(S.tests||[]).some(function(x){return x.m===m&&x.n===n})){S.tests=(S.tests||[]).concat([{n:n,m:m}]);saveSettings()}
+  testSel=n;$('#testName').value='';renderTestSaved();
+});
+$('#testSaved').addEventListener('click',function(e){
+  var a=e.target.closest('[data-tpick]'),d=e.target.closest('[data-tdel]');
+  if(a){var x=S.tests[+a.dataset.tpick];$('#testMin').value=x.m;testSel=x.n;testMsg='';renderTest()}
+  else if(d){S.tests=S.tests.filter(function(_,i){return i!==+d.dataset.tdel});saveSettings();renderTestSaved()}
+});
+$('#testStart').addEventListener('click',function(){
+  var m=testMinutes();if(!m)return;
+  audioOpen();wakeOn();testMsg='';
+  if(S.timer.running)mainPause();
+  setPomo({test:true,name:testSel,f:m,b:0,r:1,lb:0,round:1,phase:'focus',endAt:Date.now()+m*60000,left:0,run:true});
+  mainStart('Diğer');
+});
+$('#testPause').addEventListener('click',function(){var p=pomo();if(!p)return;if(p.run){pomoPause();wakeOff()}else{audioOpen();wakeOn();pomoResume()}renderTest()});
+$('#testStop').addEventListener('click',function(){
+  var p=pomo();if(!p)return;
+  testMsg=fmtCd(p.f*60000-(p.run?Math.max(0,p.endAt-Date.now()):p.left))+' sürdü';
+  wakeOff();pomoStop();renderTest();
+});
+$('#tCatTyt').addEventListener('click',function(){setCat('tyt')});
+$('#tCatAyt').addEventListener('click',function(){setCat('ayt')});
 /* ---------- anasayfa: görevler ve seri ---------- */
 function renderHome(){
   var box=$('#hList');if(!box)return;
