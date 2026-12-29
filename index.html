@@ -382,6 +382,7 @@ nav.dock button[aria-selected="true"]{background:#262321;color:#F2EDE8}
 .dtm{font-weight:700;font-size:15px;margin-left:10px;color:#F2EDE8;font-variant-numeric:tabular-nums}
 /* pomodoro, seri, hata defteri */
 .pclock{font:800 76px/1 var(--body);font-variant-numeric:tabular-nums;text-align:center;margin:10px 0 2px;letter-spacing:-1px}
+.tfix{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tfix .pre{background:#262321}
 .tform{display:flex;gap:8px;margin:14px 0}.tform input{flex:1;width:100%;text-align:center}
 .tsaved{justify-content:center}.tchip{display:inline-flex;align-items:center}.tchip .chip:first-child{border-radius:999px 0 0 999px;padding-right:10px}.tchip .chip:last-child{border-radius:0 999px 999px 0;border-left:0;padding:0 12px}
 .pphase{text-align:center;color:var(--muted);font-weight:700;min-height:22px;margin-bottom:14px}
@@ -630,7 +631,7 @@ svg.chart{max-width:none;width:100%}
     <div class="panel" id="hList"></div>
   </section>
   <section id="calisma">
-    <div class="seg subseg" role="group" aria-label="Mod"><button type="button" data-mode="sw" aria-pressed="true">Kronometre</button><button type="button" data-mode="pomo" aria-pressed="false">Pomodoro</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div>
+    <div class="seg subseg" role="group" aria-label="Mod"><button type="button" data-mode="sw" aria-pressed="true">Kronometre</button><button type="button" data-mode="test" aria-pressed="false">Zamanlayıcı</button><button type="button" data-mode="pomo" aria-pressed="false">Pomodoro</button></div>
     <div class="panel pomo" id="pomoPanel" hidden>
       <div id="pomoClock" class="pclock" role="timer">25:00</div>
       <div id="pomoPhase" class="pphase"></div>
@@ -659,8 +660,9 @@ svg.chart{max-width:none;width:100%}
       <div id="testClock" class="pclock" role="timer">30:00</div>
       <div id="testPhase" class="pphase"></div>
       <div id="testSetup">
-        <div id="testSaved" class="chips tsaved"></div>
-        <div class="tform"><input id="testName" type="text" maxlength="20" placeholder="isim" aria-label="Süre adı"><input id="testMin" type="number" inputmode="numeric" min="1" max="300" value="30" aria-label="Dakika"><button type="button" id="testSave" class="btn">Kaydet</button></div>
+        <div class="tfix"><button type="button" class="pre" data-tfix="tyt" data-m="165" data-n="TYT deneme"><b>TYT deneme</b><span>2 sa 45 dk</span></button><button type="button" class="pre" data-tfix="ayt" data-m="180" data-n="AYT deneme"><b>AYT deneme</b><span>3 saat</span></button></div>
+        <div id="testSaved" class="chips tsaved" style="margin-top:12px"></div>
+        <div class="tform"><input id="testMin" type="number" inputmode="numeric" min="1" max="300" value="30" aria-label="Dakika"><button type="button" id="testSave" class="btn">Kaydet</button></div>
         <div class="seg" role="group" aria-label="Çalışma türü" style="margin:0 0 4px"><button type="button" id="tCatTyt" aria-pressed="true">TYT</button><button type="button" id="tCatAyt" aria-pressed="false">AYT</button></div>
         <button type="button" id="testStart" class="btn primary wide">başla</button>
       </div>
@@ -1700,23 +1702,25 @@ function renderTest(){
   var ayt=S.timer.cat==='ayt';
   $('#tCatTyt').setAttribute('aria-pressed',!ayt);$('#tCatAyt').setAttribute('aria-pressed',ayt);
   el.textContent=fmtCd(active?(p.run?p.endAt-Date.now():p.left):testMinutes()*60000);
-  $('#testPhase').textContent=active?((p.name||'Test')+(p.run?'':' · duraklatıldı')):testMsg;
+  $('#testPhase').textContent=active?((p.name||'Zamanlayıcı')+(p.run?'':' · duraklatıldı')):testMsg;
   $('#testSetup').hidden=active;$('#testRun').hidden=!active;
   $('#testPause').textContent=(p&&p.run)?'Duraklat':'Devam et';
 }
 function renderTestSaved(){
-  $('#testSaved').innerHTML=(S.tests||[]).map(function(x,i){return '<span class="tchip"><button type="button" class="chip" data-tpick="'+i+'">'+(x.n?esc(x.n)+' · ':'')+x.m+' dk</button><button type="button" class="chip" data-tdel="'+i+'" aria-label="Sil">×</button></span>'}).join('');
+  $('#testSaved').innerHTML=(S.tests||[]).map(function(x,i){return '<span class="tchip"><button type="button" class="chip" data-tpick="'+i+'">'+durShort(x.m)+'</button><button type="button" class="chip" data-tdel="'+i+'" aria-label="Sil">×</button></span>'}).join('');
 }
 var testSel='';
+function durShort(m){var h=Math.floor(m/60),x=m%60;return (h?h+' sa':'')+(h&&x?' ':'')+(x||!h?x+' dk':'')}
+document.querySelectorAll('[data-tfix]').forEach(function(b){b.addEventListener('click',function(){$('#testMin').value=b.dataset.m;testSel=b.dataset.n;testMsg='';setCat(b.dataset.tfix);renderTest()})});
 $('#testMin').addEventListener('input',function(){testMsg='';testSel='';renderTest()});
 $('#testSave').addEventListener('click',function(){
-  var m=testMinutes();if(!m)return;var n=$('#testName').value.trim();
-  if(!(S.tests||[]).some(function(x){return x.m===m&&x.n===n})){S.tests=(S.tests||[]).concat([{n:n,m:m}]);saveSettings()}
-  testSel=n;$('#testName').value='';renderTestSaved();
+  var m=testMinutes();if(!m)return;
+  if(!(S.tests||[]).some(function(x){return x.m===m})){S.tests=(S.tests||[]).concat([{m:m}]);saveSettings()}
+  renderTestSaved();
 });
 $('#testSaved').addEventListener('click',function(e){
   var a=e.target.closest('[data-tpick]'),d=e.target.closest('[data-tdel]');
-  if(a){var x=S.tests[+a.dataset.tpick];$('#testMin').value=x.m;testSel=x.n;testMsg='';renderTest()}
+  if(a){var x=S.tests[+a.dataset.tpick];$('#testMin').value=x.m;testSel='';testMsg='';renderTest()}
   else if(d){S.tests=S.tests.filter(function(_,i){return i!==+d.dataset.tdel});saveSettings();renderTestSaved()}
 });
 $('#testStart').addEventListener('click',function(){
