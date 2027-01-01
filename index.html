@@ -624,6 +624,29 @@ h2.secT{font-size:18px;margin:20px 0 10px}
 }
 #konular .drow{border:0;border-top:1px solid var(--line);border-radius:0;margin:0}
 #konular .drow[aria-pressed="true"]{background:#121214}
+/* konular A */
+#dersChips{display:flex!important;flex-direction:column;gap:0}
+#dersChips .drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:12px 0;min-height:0;text-align:left;background:transparent!important;width:100%}
+#dersChips .drow>*{display:none}
+#dersChips .drow .dn{display:block;grid-area:1/1}
+#dersChips .drow .dpc{display:block;grid-area:1/2;color:var(--muted)}
+#dersChips .drow .bar{display:block;grid-area:2/1/3/3;width:100%;height:4px}
+#topicBox{display:block!important;margin:0 0 10px}
+.lvs{display:flex;gap:6px;margin-bottom:6px}.lvs .chip{min-height:34px}
+#dersProg{display:none}
+/* profil A */
+#profil:not([hidden]){display:block!important;max-width:560px;margin:0 auto}
+.phead{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 18px;text-align:center;overflow-wrap:anywhere}
+.phead b{font-size:18px}.phead #who{color:var(--muted);font-size:13px}
+.pav{position:relative;width:84px;height:84px;cursor:pointer}
+.pav #avatar,.pav img{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;object-fit:cover;background:#F5F5F5;color:#050506;font-size:32px;font-weight:700}
+.pav i{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:#222226;color:#F5F5F5;display:grid;place-items:center;font-style:normal;font-size:20px;border:2px solid #050506}
+.prow,.plink{border:0;border-top:1px solid var(--line)}
+.prow>summary,.plink{display:block;width:100%;padding:15px 0;text-align:left;background:transparent;color:#F5F5F5;font:600 15px var(--body);cursor:pointer}
+.prow>summary{list-style:none}.prow>summary::-webkit-details-marker{display:none}
+.prow>summary::after{content:'›';float:right;color:var(--muted)}.prow[open]>summary::after{content:'⌄'}
+.prow[open]{padding-bottom:12px}
+.prow summary .hint{margin-left:8px;font-weight:500}
 /* net grafiği ve çalışma odası: eski hali */
 #denemeler>.panel:first-child,#roomBox .panel{--line:rgba(240,238,248,.16);--accent:#B3A1F5;--ink:#F0EEF8;--muted:#918DA6;--surface:#1C1A26;color:#F0EEF8;background:#1C1A26;border:1px solid var(--line);border-radius:26px;padding:20px!important;margin-bottom:14px}
 #denemeler>.panel:first-child h2,#roomBox .panel h2,#roomBox .rcode{color:#F0EEF8}
@@ -858,20 +881,25 @@ h2.secT{font-size:18px;margin:20px 0 10px}
   </section>
 
   <section id="profil" hidden>
-    <div class="panel pcard"><div class="avatar" id="avatar">?</div><div class="pinfo"><b id="pNick">Profil</b><span id="who"></span></div></div>
-    <div class="panel">
-      <label for="nickIn">Takma ad</label>
-      <div class="row" style="margin-top:6px"><input id="nickIn" maxlength="20" placeholder="Takma ad" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="btn primary" id="nickSave">Kaydet</button></div>
+    <div class="phead">
+      <label class="pav" for="photoIn" aria-label="Profil fotoğrafı ekle"><span id="avatar">?</span><img id="avatarImg" alt="" hidden><i>+</i></label>
+      <input id="photoIn" type="file" accept="image/*" class="vh">
+      <b id="pNick">Profil</b><span id="who"></span>
+      <button type="button" class="btn small" id="photoDel" hidden>Fotoğrafı kaldır</button>
+      <span id="photoMsg" class="hint" role="status"></span>
+    </div>
+    <details class="prow"><summary>Takma adı değiştir</summary>
+      <div class="row"><input id="nickIn" maxlength="20" placeholder="Takma ad" aria-label="Takma ad" autocomplete="off" style="flex:1;min-width:0"><button type="button" class="btn primary small" id="nickSave">Kaydet</button></div>
       <p id="nickMsg" class="hint" role="status" style="margin:8px 0 0"></p>
-    </div>
-    <h2 class="secT">Arkadaşlarım</h2>
-    <div class="panel">
-      <div class="srow"><div><b>Davet Kodun</b><div id="myCode" class="code">········</div></div><button type="button" class="iconbtn" id="codeCopy" aria-label="Kodu kopyala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button></div>
-      <div class="srow col"><b>Arkadaş Ekle</b><div class="row"><label class="vh" for="frCode">Arkadaşının kodu</label><input id="frCode" placeholder="Arkadaşının kodu" maxlength="8" autocomplete="off" autocapitalize="characters"><button type="button" class="btn primary" id="frAdd">Ekle</button></div><p id="frMsg" class="hint" role="status" style="margin:0"></p></div>
-      <div class="srow col"><div class="rowbetween"><b>Arkadaş Listesi</b><span id="frCount" class="hint" style="margin:0">0 arkadaş</span></div><div id="frList"></div></div>
-    </div>
-    <button type="button" class="btn wide" id="updBtn" style="margin-bottom:10px">Uygulamayı güncelle</button>
-    <button type="button" class="btn wide" id="outBtn">Çıkış yap</button>
+    </details>
+    <details class="prow"><summary>Davet kodum</summary><div class="row" style="justify-content:space-between"><div id="myCode" class="code">········</div><button type="button" class="iconbtn" id="codeCopy" aria-label="Kodu kopyala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button></div></details>
+    <details class="prow"><summary>Arkadaş ekle</summary>
+      <div class="row"><input id="frCode" placeholder="Arkadaşının kodu" aria-label="Arkadaşının kodu" maxlength="8" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0"><button type="button" class="btn primary small" id="frAdd">Ekle</button></div>
+      <p id="frMsg" class="hint" role="status" style="margin:0"></p>
+    </details>
+    <details class="prow"><summary>Arkadaşlarım <span id="frCount" class="hint">0 arkadaş</span></summary><div id="frList"></div></details>
+    <button type="button" class="plink" id="updBtn">Uygulamayı güncelle</button>
+    <button type="button" class="plink" id="outBtn">Çıkış yap</button>
   </section>
   <nav class="dock" role="tablist" aria-label="Bölümler">
     <button role="tab" data-tab="anasayfa" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Anasayfa</span></button>
@@ -981,7 +1009,7 @@ function applyColl(coll,map){
   else if(coll==='videolar'){S.vl=map;renderVid()}
   else if(coll==='timer'){var t=map.main;if(t){S.timer={running:!!t.running,startedAt:t.startedAt||0,accMs:t.accMs||0,accTyt:t.accTyt||0,accAyt:t.accAyt||0,cat:t.cat==='ayt'?'ayt':'tyt',pausedAt:t.pausedAt||0,day:t.day||'',pomo:t.pomo||null}}tick();renderTimerBtn();renderCat()}
   else if(coll==='progress'){var p=map.main;S.done=(p&&p.done)||{};renderTopics()}
-  else if(coll==='settings'){var s=map.main;S.goalH=(s&&s.goalH)||4;S.tests=(s&&s.tests)||[];renderTestSaved();var gi=$('#goalIn');if(gi&&document.activeElement!==gi)gi.value=S.goalH;renderSummary()}
+  else if(coll==='settings'){var s=map.main;S.goalH=(s&&s.goalH)||4;S.tests=(s&&s.tests)||[];S.photo=(s&&s.photo)||'';renderTestSaved();renderPhoto();var gi=$('#goalIn');if(gi&&document.activeElement!==gi)gi.value=S.goalH;renderSummary()}
 }
 function subscribe(){
   ['days','exams','weeks','videolar'].forEach(function(c){
@@ -1416,7 +1444,8 @@ $('#goalIn').addEventListener('change',function(){
 
 /* ---------- konu takibi ---------- */
 function renderTopics(){
-  var d=S.topicDers,T=TOPICS[d];
+  var d=S.topicDers,T=TOPICS[d],box=$('#topicBox');
+  $('#konular').appendChild(box);
   $('#dersChips').innerHTML=DERS_ORDER.map(function(k){
     var s=dersStat(k);
     return '<button type="button" class="drow" data-ders="'+k+'" aria-pressed="'+(k===d)+'"><span class="dic">'+DERS_ICON[k]+'</span><span class="dn">'+esc(TOPICS[k].n)+'</span><div class="bar"><i style="width:'+s.pct+'%"></i></div><span class="dpc">%'+s.pct+'</span><span class="dct">'+s.done+' / '+s.all+'</span><span class="chev">›</span></button>';
@@ -1426,13 +1455,16 @@ function renderTopics(){
   var all=T.tyt.length+T.ayt.length,done=0;
   ['tyt','ayt'].forEach(function(l){T[l].forEach(function(_,i){if(S.done[d+'.'+l+'.'+i])done++})});
   $('#dersProg').innerHTML='<div class="prog"><span class="num">%'+(all?Math.round(done/all*100):0)+'</span><div class="bar"><i style="width:'+(all?Math.round(done/all*100):0)+'%"></i></div><span class="num">'+done+' / '+all+' konu</span></div>';
-  $('#topicBox').innerHTML=['tyt','ayt'].map(function(l){
+  var lv=S.topicLv==='ayt'?'ayt':'tyt';
+  box.innerHTML='<div class="lvs">'+['tyt','ayt'].map(function(l){return '<button type="button" class="chip" data-lv="'+l+'" aria-pressed="'+(l===lv)+'">'+l.toUpperCase()+'</button>'}).join('')+'</div>'+[lv].map(function(l){
     var body=T[l].length?T[l].map(function(t,i){var on=!!S.done[d+'.'+l+'.'+i];return '<button type="button" class="topic" data-key="'+d+'.'+l+'.'+i+'" aria-pressed="'+on+'"><span class="circle"></span><span>'+esc(t)+'</span></button>'}).join(''):'<div class="empty">Bu derste AYT konusu yok.</div>';
-    return '<div><h3>'+l.toUpperCase()+'</h3>'+body+'</div>';
+    return '<div>'+body+'</div>';
   }).join('');
+  var cur=document.querySelector('#dersChips [data-ders="'+d+'"]');if(cur)cur.after(box);
 }
 document.addEventListener('click',function(e){
-  var c=e.target.closest('[data-ders]');if(c){S.topicDers=c.dataset.ders;renderTopics();return}
+  var c=e.target.closest('[data-ders]');if(c){S.topicDers=c.dataset.ders;renderTopics();var n=document.querySelector('#dersChips [data-ders="'+S.topicDers+'"]');if(n)n.scrollIntoView({block:'nearest'});return}
+  var l=e.target.closest('[data-lv]');if(l){S.topicLv=l.dataset.lv;renderTopics();return}
   var t=e.target.closest('[data-key]');if(!t)return;
   var key=t.dataset.key,next=Object.assign({},S.done);
   if(next[key])delete next[key];else next[key]=todayStr();
@@ -1729,7 +1761,24 @@ $('#pCatTyt').addEventListener('click',function(){setCat('tyt')});
 $('#pCatAyt').addEventListener('click',function(){setCat('ayt')});
 /* ---------- test zamanlayıcı (tek turluk geri sayım; süre çalışma saatine yazılır) ---------- */
 var testMsg='',audioCtx=null,wakeLk=null;
-function saveSettings(){put('settings','main',{goalH:S.goalH||4,tests:S.tests||[]})}
+function saveSettings(){put('settings','main',{goalH:S.goalH||4,tests:S.tests||[],photo:S.photo||''})}
+function renderPhoto(){
+  var im=$('#avatarImg'),ok=/^data:image\//.test(S.photo||'');
+  if(ok)im.src=S.photo;
+  im.hidden=!ok;$('#avatar').hidden=ok;$('#photoDel').hidden=!ok;
+}
+$('#photoIn').addEventListener('change',function(){
+  var f=this.files&&this.files[0];this.value='';if(!f)return;
+  var url=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){
+    var n=192,c=document.createElement('canvas'),m=Math.min(im.width,im.height);c.width=c.height=n;
+    c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);
+    URL.revokeObjectURL(url);S.photo=c.toDataURL('image/jpeg',.8);$('#photoMsg').textContent='';renderPhoto();saveSettings();
+  };
+  im.onerror=function(){URL.revokeObjectURL(url);$('#photoMsg').textContent='Bu fotoğraf açılamadı.'};
+  im.src=url;
+});
+$('#photoDel').addEventListener('click',function(){S.photo='';renderPhoto();saveSettings()});
 function audioOpen(){try{var C=window.AudioContext||window.webkitAudioContext;if(!audioCtx)audioCtx=new C();if(audioCtx.state!=='running')audioCtx.resume()}catch(e){}}
 function alarm(){
   try{audioOpen();var c=audioCtx,t0=c.currentTime;
@@ -2085,7 +2134,7 @@ function remoteMs(s2){
 function hms(ms){var s2=Math.floor(ms/1000);return pad(Math.floor(s2/3600))+':'+pad(Math.floor(s2/60)%60)+':'+pad(s2%60)}
 function renderProfile(){
   var p=S.prof;if(!p)return;
-  $('#pNick').textContent=p.nick||'Profil';$('#avatar').textContent=(p.nick||'?').charAt(0).toUpperCase();
+  $('#pNick').textContent=p.nick||'Profil';$('#avatar').textContent=(p.nick||'?').charAt(0).toUpperCase();renderPhoto();
   $('#myCode').textContent=p.code||'········';
   var inp=$('#nickIn');if(document.activeElement!==inp)inp.value=p.nick||'';
 }
