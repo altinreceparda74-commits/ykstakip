@@ -385,6 +385,7 @@ nav.dock button[aria-selected="true"]{background:#282536;color:#F0EEF8}
 .tfix{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tfix .pre{background:#282536}
 .tring{margin:4px auto 10px}#testRing{fill:none;stroke:#B3A1F5;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .5s}
 .tstep{display:flex;align-items:center;justify-content:center;gap:22px;margin-bottom:12px}.tstep b{font-size:20px;min-width:110px;text-align:center}.tstep .iconbtn{font-size:24px;font-weight:700;min-width:46px;min-height:46px}
+.tman{display:flex;justify-content:center;gap:16px;margin-bottom:12px}.tman label{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--muted)}.tman input{width:76px;text-align:center;font-size:20px}
 .tquick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.tfix{margin-bottom:12px}
 .tsaved{justify-content:center}.tchip{display:inline-flex;align-items:center}.tchip .chip:first-child{border-radius:999px 0 0 999px;padding-right:10px}.tchip .chip:last-child{border-radius:0 999px 999px 0;border-left:0;padding:0 12px}
 .pphase{text-align:center;color:var(--muted);font-weight:700;min-height:22px;margin-bottom:14px}
@@ -668,6 +669,7 @@ svg.chart{max-width:none;width:100%}
       <div id="testSetup">
         <input id="testMin" type="hidden" value="30">
         <div class="tstep"><button type="button" class="iconbtn" data-tstep="-1" aria-label="Süreyi azalt">−</button><b id="testLabel">30 dk</b><button type="button" class="iconbtn" data-tstep="1" aria-label="Süreyi artır">+</button></div>
+        <div class="tman"><label><input id="testH" type="number" inputmode="numeric" min="0" max="23" value="0"><span>saat</span></label><label><input id="testM" type="number" inputmode="numeric" min="0" max="59" value="30"><span>dakika</span></label></div>
         <div class="tquick"><button type="button" class="chip" data-tq="20">20 dk</button><button type="button" class="chip" data-tq="30">30 dk</button><button type="button" class="chip" data-tq="40">40 dk</button></div>
         <div class="tfix"><button type="button" class="pre" data-tfix="tyt" data-m="165" data-n="TYT deneme"><b>TYT deneme</b><span>2 sa 45 dk</span></button><button type="button" class="pre" data-tfix="ayt" data-m="180" data-n="AYT deneme"><b>AYT deneme</b><span>3 saat</span></button></div>
         <div id="testSaved" class="chips tsaved"></div>
@@ -1705,7 +1707,7 @@ function alarm(){
 function wakeOn(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wakeLk=w}).catch(function(){})}catch(e){}}
 function wakeOff(){try{if(wakeLk)wakeLk.release()}catch(e){}wakeLk=null}
 document.addEventListener('visibilitychange',function(){var p=pomo();if(!document.hidden&&p&&p.test&&p.run)wakeOn()});
-function testMinutes(){var v=Math.round(+$('#testMin').value);return v>=1&&v<=300?v:0}
+function testMinutes(){var v=Math.round(+$('#testMin').value);return v>=1&&v<=1439?v:0}
 function renderTest(){
   var el=$('#testClock');if(!el)return;
   var p=pomo(),active=!!(p&&p.test&&p.phase!=='done');
@@ -1717,6 +1719,8 @@ function renderTest(){
   $('#testTitle').textContent=active?((p.name||(ayt?'AYT':'TYT'))+' · '+durShort(p.f)):'';
   $('#testPhase').textContent=active?(p.run?'':'Duraklatıldı'):testMsg;
   $('#testLabel').textContent=durShort(m);
+  var ih=$('#testH'),im=$('#testM');
+  if(document.activeElement!==ih&&document.activeElement!==im){ih.value=Math.floor(m/60);im.value=m%60}
   document.querySelectorAll('[data-tq]').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.tq===m)});
   $('#testSetup').hidden=active;$('#testRun').hidden=!active;
   $('#testPause').textContent=(p&&p.run)?'Duraklat':'Devam et';
@@ -1727,7 +1731,15 @@ function renderTestSaved(){
 var testSel='';
 function durShort(m){var h=Math.floor(m/60),x=m%60;return (h?h+' sa':'')+(h&&x?' ':'')+(x||!h?x+' dk':'')}
 document.querySelectorAll('[data-tfix]').forEach(function(b){b.addEventListener('click',function(){$('#testMin').value=b.dataset.m;testSel=b.dataset.n;testMsg='';setCat(b.dataset.tfix);renderTest()})});
-function setTestMin(m){$('#testMin').value=Math.min(300,Math.max(1,m));testSel='';testMsg='';renderTest()}
+function setTestMin(m){$('#testMin').value=Math.min(1439,Math.max(1,m));testSel='';testMsg='';renderTest()}
+['#testH','#testM'].forEach(function(id){
+  $(id).addEventListener('input',function(){
+    var h=Math.max(0,Math.round(+$('#testH').value)||0),x=Math.max(0,Math.round(+$('#testM').value)||0);
+    $('#testMin').value=Math.min(1439,h*60+x);testSel='';testMsg='';renderTest();
+  });
+  $(id).addEventListener('focus',function(){this.select()});
+  $(id).addEventListener('blur',function(){setTimeout(renderTest,0)});
+});
 document.querySelectorAll('[data-tstep]').forEach(function(b){b.addEventListener('click',function(){
   var m=testMinutes(),d=+b.dataset.tstep;
   setTestMin(d>0?(m<5?m+1:(Math.floor(m/5)+1)*5):(m<=5?m-1:(Math.ceil(m/5)-1)*5));
