@@ -647,6 +647,7 @@ h2.secT{font-size:18px;margin:20px 0 10px}
 .prow>summary::after{content:'›';float:right;color:var(--muted)}.prow[open]>summary::after{content:'⌄'}
 .prow[open]{padding-bottom:12px}
 .prow summary .hint{margin-left:8px;font-weight:500}
+@media (min-width:900px){#calisma{grid-template-rows:auto auto 1fr auto;row-gap:0}#calisma>#brkPanel,#calisma>#sumPanel{align-self:start}#calisma>#brkPanel{margin-bottom:0}}
 /* net grafiği ve çalışma odası: eski hali */
 #denemeler>.panel:first-child,#roomBox .panel{--line:rgba(240,238,248,.16);--accent:#B3A1F5;--ink:#F0EEF8;--muted:#918DA6;--surface:#1C1A26;color:#F0EEF8;background:#1C1A26;border:1px solid var(--line);border-radius:26px;padding:20px!important;margin-bottom:14px}
 #denemeler>.panel:first-child h2,#roomBox .panel h2,#roomBox .rcode{color:#F0EEF8}
