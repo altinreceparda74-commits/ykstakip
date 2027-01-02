@@ -663,14 +663,26 @@ h2.secT{font-size:18px;margin:20px 0 10px}
 }
 /* ana sayfa */
 #anasayfa:not([hidden]){display:block!important}
-.home{max-width:360px;margin:0 auto;text-align:center}
-#hHello{color:var(--muted);margin:0 0 14px}
-.hring{position:relative;width:220px;height:220px;margin:0 auto 20px}
+.home{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:960px;margin:0 auto}
+.hcard{background:#121214;border-radius:16px;padding:16px;min-width:0}
+.home small{color:var(--muted);font-size:13px}
+.hmain{display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}
+.hside{display:grid;gap:10px;min-width:0}
+.hring{position:relative;width:200px;height:200px;margin:0 auto}
 .hring svg{width:100%;height:100%}.hring .hbg,.hring .hfg{fill:none;stroke-width:10}.hring .hbg{stroke:#222226}.hring .hfg{stroke:#F5F5F5;stroke-linecap:round}
 .hring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.hring b{font-size:34px}.hring small,.htiles small{color:var(--muted);font-size:13px}
-.htiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;text-align:left}
-.htiles>div{background:#121214;border-radius:16px;padding:14px;display:flex;flex-direction:column}.htiles b{font-size:22px}
+.hring b{font-size:32px}
+.hbars{display:flex;align-items:flex-end;gap:8px;height:96px;margin-top:10px}
+.hbars div{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.hbars i{display:block;background:#F5F5F5;border-radius:4px;margin-bottom:4px}
+.hbars .now{color:#F5F5F5;font-weight:700}
+.htiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.htiles>div{display:flex;flex-direction:column}.htiles b{font-size:24px}
+.hfire{display:flex;align-items:center;gap:6px}.hfire svg{color:#F97316}
+.hrev h3{margin:0 0 6px;font-size:15px}
+.rv{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:9px 0}
+.rv>div{min-width:0}.rv small{display:block}.rv .btn{white-space:nowrap}
+@media (min-width:900px){.home{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.hrev{grid-column:1/-1}}
 /* plan: zaman çizelgesi */
 #wkBox .wd .tk{position:relative;margin:0 0 8px 30px!important;background:#121214;border:0;border-radius:12px;padding:2px 10px 2px 12px}
 #wkBox .wd .tk::before{content:'';position:absolute;left:-20px;top:0;bottom:-8px;width:1px;background:#2E2E33}
@@ -733,13 +745,21 @@ h2.secT{font-size:18px;margin:20px 0 10px}
   <div id="dbnote" class="notice" hidden>Kayıt şu an kullanılamıyor.</div>
   <section id="anasayfa">
     <div class="home">
-      <p id="hHello">İyi çalışmalar</p>
-      <div class="hring">
-        <svg viewBox="0 0 180 180" aria-hidden="true"><circle class="hbg" cx="90" cy="90" r="80"/><circle id="hRingFg" class="hfg" cx="90" cy="90" r="80" stroke-dasharray="502.7" stroke-dashoffset="502.7" transform="rotate(-90 90 90)"/></svg>
-        <div><b id="hTime">0s 0dk</b><small id="hGoal">hedef 4 saat</small></div>
+      <div class="hcard hmain">
+        <div class="hring">
+          <svg viewBox="0 0 180 180" aria-hidden="true"><circle class="hbg" cx="90" cy="90" r="80"/><circle id="hRingFg" class="hfg" cx="90" cy="90" r="80" stroke-dasharray="502.7" stroke-dashoffset="502.7" transform="rotate(-90 90 90)"/></svg>
+          <div><b id="hTime">0s 0dk</b><small id="hGoal">hedef 4 saat</small></div>
+        </div>
+        <button type="button" class="btn primary wide" data-go="calisma">Çalışmaya başla</button>
       </div>
-      <button type="button" class="btn primary wide" data-go="calisma">Çalışmaya başla</button>
-      <div class="htiles"><div><b id="hStreak">0 gün</b><small>seri</small></div><div><b id="hDone">0 / 0</b><small>görev</small></div></div>
+      <div class="hside">
+        <div class="hcard">Bu hafta <small id="hWkTot"></small><div class="hbars" id="hBars"></div></div>
+        <div class="htiles">
+          <div class="hcard"><b class="hfire"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 1-3 0-6 2-9z"/></svg><span id="hStreak">0</span></b><small>seri</small></div>
+          <div class="hcard"><b id="hDone">0 / 0</b><small>görev</small></div>
+        </div>
+      </div>
+      <div class="hcard hrev"><h3>Tekrar zamanı</h3><div id="hRev"></div></div>
     </div>
   </section>
   <section id="calisma">
@@ -1484,7 +1504,11 @@ function renderSummary(){
   setT('#sumDate',new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}));
   var ring=$('#ringFg');if(ring){var off=(603.2*(1-pct/100)).toFixed(1);if(ring.getAttribute('stroke-dashoffset')!==off)ring.setAttribute('stroke-dashoffset',off)}
   setT('#hTime',dur(ms).replace(' sa ','s ').replace(' dk','dk'));setT('#hGoal','hedef '+(S.goalH||4)+' saat');setT('#hDone',dn+' / '+T.length);
-  setT('#hStreak',streakDays()+' gün');setT('#hHello','İyi çalışmalar'+(S.prof&&S.prof.nick?', '+S.prof.nick:''));
+  setT('#hStreak',String(streakDays()));
+  var wk=mondayOf(td),wt=0,vals=[],mx=1,bars=$('#hBars');
+  for(var w=0;w<7;w++){var v=durOn(shiftDay(wk,w));vals.push(v);wt+=v;if(v>mx)mx=v}
+  setT('#hWkTot','· toplam '+dur(wt));
+  if(bars){var bh=vals.map(function(v,w){return '<div'+(shiftDay(wk,w)===td?' class="now"':'')+' title="'+dur(v)+'"><i style="height:'+Math.max(2,Math.round(v/mx*70))+'px'+(v?'':';background:#2E2E33')+'"></i>'+['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'][w]+'</div>'}).join('');if(bars.innerHTML!==bh)bars.innerHTML=bh}
   var hr=$('#hRingFg');if(hr){var ho=(502.7*(1-pct/100)).toFixed(1);if(hr.getAttribute('stroke-dashoffset')!==ho)hr.setAttribute('stroke-dashoffset',ho);hr.style.opacity=pct?1:0}
   var ws=mondayOf(td),tot=0,dd=0;
   for(var i=0;i<7;i++){var L=tasksOn(shiftDay(ws,i));tot+=L.length;dd+=L.filter(function(x){return x.done}).length}
@@ -1497,7 +1521,25 @@ $('#goalIn').addEventListener('change',function(){
 });
 
 /* ---------- konu takibi ---------- */
+var REVIEW_DAYS=14;
+// bitirileli (ya da son tekrar edileli) 14 gün geçen konular; S.done değeri o günün tarihi
+function renderReview(){
+  var box=$('#hRev');if(!box)return;var lim=shiftDay(todayStr(),-REVIEW_DAYS),L=[];
+  Object.keys(S.done||{}).forEach(function(key){
+    var p=key.split('.'),d=S.done[key],D=TOPICS[p[0]];
+    if(typeof d!=='string'||d>lim||!D||!D[p[1]]||D[p[1]][+p[2]]==null)return;
+    L.push({key:key,d:d,n:D.n+' · '+D[p[1]][+p[2]]});
+  });
+  L.sort(function(a,b){return a.d<b.d?-1:1});
+  var now=new Date(todayStr()+'T12:00:00');
+  box.innerHTML=L.length?L.slice(0,3).map(function(x){return '<div class="rv"><div>'+esc(x.n)+'<small>'+Math.round((now-new Date(x.d+'T12:00:00'))/86400000)+' gün önce</small></div><button type="button" class="btn small" data-rev="'+x.key+'">Tekrar ettim</button></div>'}).join('')+(L.length>3?'<small>+'+(L.length-3)+' konu daha</small>':''):'<small>Şimdilik tekrar edilecek konu yok.</small>';
+}
+document.addEventListener('click',function(e){
+  var r=e.target.closest('[data-rev]');if(!r)return;
+  var next=Object.assign({},S.done);next[r.dataset.rev]=todayStr();S.done=next;renderReview();put('progress','main',{done:next});
+});
 function renderTopics(){
+  renderReview();
   var d=S.topicDers,T=TOPICS[d]||{tyt:[],ayt:[]},box=$('#topicBox');
   box.hidden=!d;
   $('#konular').appendChild(box);
