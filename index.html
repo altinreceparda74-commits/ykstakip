@@ -613,7 +613,7 @@ nav.dock button svg{width:20px!important;height:20px!important;flex:none}
 }
 .pagehead{padding:22px 0 12px}
 .pagehead h1{font-size:28px!important;font-weight:700;letter-spacing:-.5px}
-.pagehead h1::after{content:'.'}
+
 .panel{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0!important}
 #auth,#verify{background:#121214;border-radius:18px;padding:20px!important}
 h2.secT{font-size:18px;margin:20px 0 10px}
@@ -689,6 +689,20 @@ h2.secT{font-size:18px;margin:20px 0 10px}
 #heroPanel .btn{padding:8px 20px;min-height:40px;font-size:14px}
 #heroPanel .row{justify-content:center}
 #calisma>#brkPanel,#calisma>#sumPanel{background:#121214;border:0;border-radius:16px;padding:14px 16px!important;margin-bottom:10px}
+/* bilgisayarda zamanlayıcı ve pomodoro yatay */
+@media (min-width:900px){
+#calisma>#testPanel:not([hidden]),#calisma>#pomoPanel:not([hidden]){grid-column:1/-1!important;grid-row:2!important;display:grid!important;grid-template-columns:minmax(220px,300px) minmax(0,440px);justify-content:center;align-content:center;align-items:center;column-gap:48px;margin-bottom:12px!important}
+#testPanel>*,#pomoPanel>*{grid-column:2}
+#testPanel>#testTitle{grid-column:1;grid-row:1}
+#testPanel>.tring{grid-column:1;grid-row:2;width:100%;margin:0 auto}
+#testPanel>#testPhase{grid-column:1;grid-row:3}
+#testPanel>#testSetup,#testPanel>#testRun{grid-row:1/span 3}
+#pomoPanel>#pomoClock{grid-column:1;grid-row:1;align-self:end}
+#pomoPanel>#pomoPhase{grid-column:1;grid-row:2;align-self:start}
+#pomoPanel>#pomoSetup,#pomoPanel>#pomoRun{grid-row:1/span 2}
+#calisma:has(>#heroPanel[hidden])>#brkPanel{grid-column:1!important;grid-row:3!important}
+#calisma:has(>#heroPanel[hidden])>#sumPanel{grid-column:2!important;grid-row:3!important}
+}
 /* net grafiği ve çalışma odası: eski hali */
 #denemeler>.panel:first-child,#roomBox .panel{--line:rgba(240,238,248,.16);--accent:#B3A1F5;--ink:#F0EEF8;--muted:#918DA6;--surface:#1C1A26;color:#F0EEF8;background:#1C1A26;border:1px solid var(--line);border-radius:26px;padding:20px!important;margin-bottom:14px}
 #denemeler>.panel:first-child h2,#roomBox .panel h2,#roomBox .rcode{color:#F0EEF8}
