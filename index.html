@@ -637,7 +637,7 @@ h2.secT{font-size:18px;margin:20px 0 10px}
 #dersChips .drow .dn{display:block;grid-area:1/1}
 #dersChips .drow .dpc{display:block;grid-area:1/2;color:var(--muted)}
 #dersChips .drow .bar{display:block;grid-area:2/1/3/3;width:100%;height:4px}
-#topicBox{display:block!important;margin:0 0 10px}
+#topicBox:not([hidden]){display:block!important}#topicBox{margin:0 0 10px}
 .lvs{display:flex;gap:6px;margin-bottom:6px}.lvs .chip{min-height:34px}
 #dersProg{display:none}
 /* profil A */
@@ -993,7 +993,7 @@ function dersStat(k){var all=TOPICS[k].tyt.length+TOPICS[k].ayt.length,done=0;['
 
 /* ---------- durum ve depolama ---------- */
 var db=null, base='', myUid='', mem={timer:{},days:{},exams:{},progress:{},weeks:{},settings:{},videolar:{}};
-var S={myrooms:{},roomSt:{},timer:{running:false,startedAt:0,accMs:0,accTyt:0,accAyt:0,cat:'tyt',pausedAt:0},pend:null,days:{},exams:{},done:{},weeks:{},formType:'tyt',anType:'tyt',topicDers:'mat'};
+var S={myrooms:{},roomSt:{},timer:{running:false,startedAt:0,accMs:0,accTyt:0,accAyt:0,cat:'tyt',pausedAt:0},pend:null,days:{},exams:{},done:{},weeks:{},formType:'tyt',anType:'tyt',topicDers:''};
 
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function fmtDate(s){var p=s.split('-');return p[2]+'.'+p[1]+'.'+p[0]}
@@ -1456,7 +1456,8 @@ $('#goalIn').addEventListener('change',function(){
 
 /* ---------- konu takibi ---------- */
 function renderTopics(){
-  var d=S.topicDers,T=TOPICS[d],box=$('#topicBox');
+  var d=S.topicDers,T=TOPICS[d]||{tyt:[],ayt:[]},box=$('#topicBox');
+  box.hidden=!d;
   $('#konular').appendChild(box);
   $('#dersChips').innerHTML=DERS_ORDER.map(function(k){
     var s=dersStat(k);
@@ -1475,7 +1476,7 @@ function renderTopics(){
   var cur=document.querySelector('#dersChips [data-ders="'+d+'"]');if(cur)cur.after(box);
 }
 document.addEventListener('click',function(e){
-  var c=e.target.closest('[data-ders]');if(c){S.topicDers=c.dataset.ders;renderTopics();var n=document.querySelector('#dersChips [data-ders="'+S.topicDers+'"]');if(n)n.scrollIntoView({block:'nearest'});return}
+  var c=e.target.closest('[data-ders]');if(c){S.topicDers=S.topicDers===c.dataset.ders?'':c.dataset.ders;renderTopics();var n=document.querySelector('#dersChips [data-ders="'+S.topicDers+'"]');if(n)n.scrollIntoView({block:'nearest'});return}
   var l=e.target.closest('[data-lv]');if(l){S.topicLv=l.dataset.lv;renderTopics();return}
   var t=e.target.closest('[data-key]');if(!t)return;
   var key=t.dataset.key,next=Object.assign({},S.done);
