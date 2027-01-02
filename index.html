@@ -596,6 +596,11 @@ svg.chart{max-width:none;width:100%}
 </style>
 <style>html,body{background:#050506}.tk .topic[aria-pressed="true"] .tt{color:#8E8E93}nav.dock{background:#121214!important}</style><style id="sade-siyah">
 :root{--line:#222226}
+body{padding:0 12px 130px!important}
+nav.dock{background:#121214!important}
+nav.dock button[aria-selected="true"]{background:#F5F5F5;color:#050506}
+/* bilgisayar: solda ince menü */
+@media (min-width:900px), (hover:hover) and (pointer:fine){
 body{padding:0 12px 40px 68px!important}
 nav.dock{left:8px!important;top:max(8px,env(safe-area-inset-top,0px))!important;bottom:8px!important;transform:none!important;width:48px!important;grid-template-columns:1fr!important;grid-auto-rows:min-content;align-content:start;gap:6px!important;padding:8px 4px!important;border:0;border-radius:14px!important;box-shadow:none;overflow-y:auto;background:#121214!important}
 nav.dock::before{display:none!important}
@@ -603,6 +608,7 @@ nav.dock button{width:40px;height:40px;min-height:40px!important;padding:0!impor
 nav.dock button>:not(svg){display:none!important}
 nav.dock button svg{width:21px!important;height:21px!important}
 nav.dock button[aria-selected="true"]{background:#F5F5F5;color:#050506}
+}
 .pagehead{padding:22px 0 12px}
 .pagehead h1{font-size:28px!important;font-weight:700;letter-spacing:-.5px}
 .pagehead h1::after{content:'.'}
@@ -648,6 +654,11 @@ h2.secT{font-size:18px;margin:20px 0 10px}
 .prow[open]{padding-bottom:12px}
 .prow summary .hint{margin-left:8px;font-weight:500}
 @media (min-width:900px){#calisma{grid-template-rows:auto auto 1fr auto;row-gap:0}#calisma>#brkPanel,#calisma>#sumPanel{align-self:start}#calisma>#brkPanel{margin-bottom:0}}
+@media (min-width:900px){
+#calisma>#heroPanel,#calisma>#pomoPanel,#calisma>#testPanel,#calisma>#brkPanel,#calisma>#sumPanel{background:#121214;border:0;border-radius:18px;padding:20px!important;margin:0}
+#calisma>#heroPanel,#calisma>#pomoPanel,#calisma>#testPanel{margin-right:0}
+#calisma>#brkPanel{margin-bottom:12px}
+}
 /* net grafiği ve çalışma odası: eski hali */
 #denemeler>.panel:first-child,#roomBox .panel{--line:rgba(240,238,248,.16);--accent:#B3A1F5;--ink:#F0EEF8;--muted:#918DA6;--surface:#1C1A26;color:#F0EEF8;background:#1C1A26;border:1px solid var(--line);border-radius:26px;padding:20px!important;margin-bottom:14px}
 #denemeler>.panel:first-child h2,#roomBox .panel h2,#roomBox .rcode{color:#F0EEF8}
